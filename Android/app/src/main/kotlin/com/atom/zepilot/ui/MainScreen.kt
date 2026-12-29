@@ -37,6 +37,9 @@ import androidx.navigation.compose.rememberNavController
 import com.atom.zepilot.R
 import com.atom.zepilot.model.ValueCategory
 import com.atom.zepilot.transport.BluetoothRadio
+import com.atom.zepilot.ui.about.AboutMeScreen
+import com.atom.zepilot.ui.about.FeedbackScreen
+import com.atom.zepilot.ui.about.SupportScreen
 import com.atom.zepilot.ui.battery.BatteryScreen
 import com.atom.zepilot.ui.connection.ConnectionSheet
 import com.atom.zepilot.ui.diagnostics.AdapterScreen
@@ -179,9 +182,20 @@ private fun NavGraphBuilder.overview(navigation: NavController, onConnection: ()
             CategoryScreen(ValueCategory.valueOf(entry.argument("name")), navigation::back) { navigation.openValue(tab, it) }
         }
         composable("${tab.route}/settings") {
-            SettingsScreen(navigation::back, onSources = { navigation.open("${tab.route}/sources") })
+            SettingsScreen(
+                onBack = navigation::back,
+                onSources = { navigation.open("${tab.route}/sources") },
+                onAboutMe = { navigation.open("${tab.route}/about") },
+                onFeedback = { navigation.open("${tab.route}/feedback") },
+                onSupport = { navigation.open("${tab.route}/support") },
+            )
         }
         composable("${tab.route}/sources") { SourcesScreen(navigation::back) }
+        composable("${tab.route}/about") {
+            AboutMeScreen(navigation::back) { navigation.open("${tab.route}/feedback") }
+        }
+        composable("${tab.route}/feedback") { FeedbackScreen(navigation::back) }
+        composable("${tab.route}/support") { SupportScreen(navigation::back) }
         value(tab, navigation)
     }
 }

@@ -44,7 +44,13 @@ import com.atom.zepilot.ui.components.SectionTitle
 private const val SOURCE_CODE = "https://github.com/atomtoto/ZE-Pilot"
 
 @Composable
-fun SettingsScreen(onBack: () -> Unit, onSources: () -> Unit) {
+fun SettingsScreen(
+    onBack: () -> Unit,
+    onSources: () -> Unit,
+    onAboutMe: () -> Unit,
+    onFeedback: () -> Unit,
+    onSupport: () -> Unit,
+) {
     val app = LocalApp.current
     val settings = app.settings
     DetailScreen(stringResource(R.string.settings), onBack) {
@@ -96,6 +102,13 @@ fun SettingsScreen(onBack: () -> Unit, onSources: () -> Unit) {
         section(R.string.set_icon) {
             IconPicker()
             Note(stringResource(R.string.set_icon_android_note))
+        }
+        item(key = "atom") {
+            CardColumn {
+                InfoRow(stringResource(R.string.atom_about_title), icon = R.drawable.ic_person, onClick = onAboutMe)
+                InfoRow(stringResource(R.string.set_feedback), icon = R.drawable.ic_chat, onClick = onFeedback)
+                InfoRow(stringResource(R.string.atom_support_title), icon = R.drawable.ic_favorite, onClick = onSupport)
+            }
         }
         section(R.string.set_about) { About(onSources) }
     }

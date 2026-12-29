@@ -1,0 +1,13 @@
+{
+  "pins" : [
+    {
+      "identity" : "atom-shared",
+      "kind" : "remoteSourceControl",
+      "location" : "https://github.com/atomtoto/Atom-Shared.git",
+      "state" : {
+        "revision" : "c13ab31bd8d8813e15c4e34b22dce50145d7b774"
+      }
+    }
+  ],
+  "version" : 2
+}

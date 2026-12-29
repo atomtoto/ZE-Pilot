@@ -1,0 +1,46 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Generated from Atom-Shared c13ab31 by Scripts/sync-atom-shared.py. Do not edit. -->
+<resources>
+    <string name="atom_about_title">About Me</string>
+    <string name="atom_about_greeting">Hi, I\'m Atom!</string>
+    <string name="atom_about_intro">I\'m an INSA Lyon student and the person behind ZE Pilot.</string>
+    <string name="atom_about_links">Find me online</string>
+    <string name="atom_about_portfolio">Portfolio</string>
+    <string name="atom_about_apps">My other apps</string>
+    <string name="atom_about_thanks">Thanks for giving ZE Pilot a try. A bug report, an idea, or a few kind words are always welcome!</string>
+    <string name="atom_about_feedback">Say hello or share an idea</string>
+    <string name="atom_support_title">Support ZE Pilot</string>
+    <string name="atom_support_greeting">Thanks for using ZE Pilot!</string>
+    <string name="atom_support_intro">I\'m a student and I make this app on my own. If you like it, here\'s how you can help.</string>
+    <string name="atom_support_spread">Spread the word</string>
+    <string name="atom_support_share">Share ZE Pilot</string>
+    <string name="atom_support_star">Star it on GitHub</string>
+    <string name="atom_support_free">It\'s free, and it helps other people find the app.</string>
+    <string name="atom_feedback_title">Feedback</string>
+    <string name="atom_feedback_message">Your feedback</string>
+    <string name="atom_feedback_address">Email address (optional)</string>
+    <string name="atom_feedback_sent_to">Your message and optional email address are sent to Formspree. Include an email address if you would like a reply.</string>
+    <string name="atom_feedback_send">Send</string>
+    <string name="atom_feedback_sending">Sending…</string>
+    <string name="atom_feedback_unconfigured">Feedback sending is not configured yet.</string>
+    <string name="atom_feedback_success">Your feedback was accepted. Thank you!</string>
+    <string name="atom_feedback_failure">Could not send your feedback. Please try again.</string>
+    <string name="atom_feedback_other">Other ways to send feedback</string>
+    <string name="atom_feedback_issue">Open a GitHub Issue</string>
+    <string name="atom_feedback_email">Send an Email</string>
+    <string name="atom_feedback_public">You can also open an issue on the app\'s public GitHub repository.</string>
+    <string name="atom_feedback_link_title">Unable to Open Link</string>
+    <string name="atom_feedback_link_text">Check that an app is available to open this link and try again.</string>
+    <string name="atom_feedback_subject">ZE Pilot feedback</string>
+    <string name="atom_app_better_youtube">An unofficial YouTube app with native playback controls and playlists.</string>
+    <string name="atom_app_bms_pilot">Monitor cell voltages, temperatures, and battery status over Bluetooth.</string>
+    <string name="atom_app_eval">A calculator for formulas, variables and units, with live results and equation solving.</string>
+    <string name="atom_app_refine">Analyse and enhance your music files on your iPhone, with before-and-after listening.</string>
+    <string name="atom_link_instagram" translatable="false">Instagram · @atom_2jong</string>
+    <string name="atom_link_instagram_url" translatable="false">https://www.instagram.com/atom_2jong/</string>
+    <string name="atom_link_twitter" translatable="false">Twitter · @atom_2jong</string>
+    <string name="atom_link_twitter_url" translatable="false">https://x.com/atom_2jong</string>
+    <string name="atom_link_github" translatable="false">GitHub · atomtoto</string>
+    <string name="atom_link_github_url" translatable="false">https://github.com/atomtoto</string>
+    <string name="atom_link_portfolio_url">https://atom.craft.me/portfolio-cv/en</string>
+</resources>

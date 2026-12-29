@@ -28,6 +28,9 @@ android {
         targetCompatibility = JavaVersion.VERSION_17
     }
 
+    // The pictures Atom-Shared gives come in one size, the largest a screen shows.
+    lint.disable += "IconMissingDensityFolder"
+
     buildFeatures {
         compose = true
         buildConfig = true
@@ -54,6 +57,7 @@ kotlin {
 dependencies {
     implementation(project(":core"))
     implementation(libs.coroutines.android)
+    implementation(libs.serialization.json)
     implementation(platform(libs.compose.bom))
     implementation(libs.compose.material3)
     implementation(libs.compose.material3.navigation.suite)

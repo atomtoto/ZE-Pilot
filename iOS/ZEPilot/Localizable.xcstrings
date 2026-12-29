@@ -297,6 +297,17 @@
         }
       }
     },
+    "About Me" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "À propos de moi"
+          }
+        }
+      }
+    },
     "Adapter" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -1393,17 +1404,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Saisissez une adresse et un port entre 1 et 65535."
-          }
-        }
-      }
-    },
-    "Everything stays on this phone. ZE Pilot sends nothing over the Internet." : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Tout reste sur ce téléphone. ZE Pilot n’envoie rien sur Internet."
           }
         }
       }
@@ -2706,6 +2706,17 @@
         }
       }
     },
+    "Send Feedback" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Envoyer un commentaire"
+          }
+        }
+      }
+    },
     "Send your own read requests" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -2999,6 +3010,17 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Fournisseur"
+          }
+        }
+      }
+    },
+    "Support ZE Pilot" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Soutenir ZE Pilot"
           }
         }
       }
@@ -3619,6 +3641,17 @@
         }
       }
     },
+    "What ZE Pilot reads from the van stays on this phone. The Internet is only used by the About Me page and to send your feedback." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ce que ZE Pilot lit sur le van reste sur ce téléphone. Internet ne sert qu’à la page À propos de moi et à l’envoi de vos commentaires."
+          }
+        }
+      }
+    },
     "Where it comes from" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -3714,6 +3747,17 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "ZE Pilot ne peut pas utiliser le réseau local"
+          }
+        }
+      }
+    },
+    "ZE Pilot feedback" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Commentaires sur ZE Pilot"
           }
         }
       }

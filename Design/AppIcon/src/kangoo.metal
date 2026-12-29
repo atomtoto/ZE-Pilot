@@ -83,6 +83,13 @@ static float plateBox(float3 p) { float2 e = abs(float2(p.y, p.z - 0.490f)) - fl
 // reflecteur en D : contour du phare retreci, ferme vers l'exterieur par un grand arc
 static float lampD(float head, float u, float z) { return smax(head + 0.021f, length(float2(u + 0.135f, z - 0.846f)) - 0.205f, 0.035f); }
 
+// jonc clair entre phare et ecusson
+static float trimLine(float3 p) {
+    float t = clamp((p.y - 0.15f) / 0.36f, 0.0f, 1.0f);
+    float c = mix(0.792f, 0.836f, 1 - (1 - t) * (1 - t));
+    return max(abs(p.z - c) - mix(0.0045f, 0.0105f, t), 0.150f - p.y);
+}
+
 // Montant de pare-brise : courbe 3D posee sur l'arete de la carrosserie. Le pare-brise et la vitre laterale
 // sont decoupes de part et d'autre, a distance constante : le montant garde la meme largeur du bas en haut.
 constant float PILLAR = 0.041;     // demi-largeur
@@ -245,10 +252,7 @@ static Mat material(thread const Maps &m, constant Uniforms &u, float3 q0, float
         if (faceMap(m, 7, q.y, p.z) < 0) { Mat b = mat(float3(0.90f, 0.91f, 0.92f) * mix(float3(1), u.accent.rgb, u.night), 0.35f, 1); b.emit = 0.20f * mix(float3(1), 2.2f * u.accent.rgb, u.night); return b; }
         if (plateBox(p) < 0) return mat(float3(0.80f, 0.81f, 0.82f), 0.30f, 1);
         if (faceMap(m, 8, q.y, p.z) < 0) return black;
-        if (u.accent.w > 0 && faceMap(m, 12, p.y, p.z) < 0) {      // chrome satine
-            Mat c = mat(float3(0.56f, 0.58f, 0.62f), 0.18f, 1); c.f0 = float3(0.25f); return c;
-        }
-        if (faceMap(m, 1, p.y, p.z) < 0) return charcoal;
+        if (faceMap(m, 1, p.y, p.z) < 0) return u.accent.w > 0 && trimLine(p) < 0 ? mat(float3(0.80f, 0.81f, 0.82f), 0.20f, 1) : charcoal;
         if (faceMap(m, 2, p.y, p.z) < 0) return charcoal;
     }
     if (p.x < -1.55f) {

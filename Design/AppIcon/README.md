@@ -19,7 +19,7 @@ D-shaped reflector, the grille band, the upright tail lights, the windows and th
 Each angle also comes on a yellow background, like the postal Kangoos, with the `Jaune` suffix (`ZEPilotFaceJaune.icon`).
 In dark mode that variant has a graphite background, with yellow headlights and bolt.
 
-The chrome grille blades only appear on the two close views, front and front close-up (`trim` in `Views.swift`).
+The light grille trim only appears on the two close views, front and front close-up (`trim` in `Views.swift`).
 
 `KangooZE.usdz` is the same model as a mesh, in metres. The body is 7% shorter and the wheels 7% larger than the real
 dimensions, so the shape reads better at small sizes (`SX` and `TYRE_R` in `kangoo.metal`). It has about 800,000 triangles;

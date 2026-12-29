@@ -19,7 +19,7 @@ et réflecteur en D, le bandeau de calandre, les feux verticaux, les vitres et l
 Chaque angle existe aussi sur fond jaune, comme les Kangoo postaux, avec le suffixe `Jaune` (`ZEPilotFaceJaune.icon`).
 En mode sombre, cette variante passe sur fond graphite avec les phares et l'éclair jaunes.
 
-Les joncs chromés de la calandre n'apparaissent que sur les deux vues proches, face et gros plan (`trim` dans `Views.swift`).
+Les joncs clairs de la calandre n'apparaissent que sur les deux vues proches, face et gros plan (`trim` dans `Views.swift`).
 
 `KangooZE.usdz` est le même modèle en maillage, en mètres. La caisse est raccourcie de 7 % et les roues agrandies de 7 %
 par rapport aux cotes réelles, pour une silhouette plus lisible en petit (`SX` et `TYRE_R` dans `kangoo.metal`). Il compte environ 800 000 triangles ;

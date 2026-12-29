@@ -102,7 +102,5 @@ enum Shapes {
         // 11 fenetres claires du feu arriere, ouvertes cote porte
         [rounded([(-0.13, 1.434, 0), (-0.13, 1.240, 0), (-0.052, 1.236, 0.02), (-0.014, 1.300, 0.05), (-0.014, 1.434, 0.014)]),
          rounded([(-0.13, 1.128, 0), (-0.010, 1.134, 0.022), (-0.004, 1.085, 0.03), (-0.062, 1.012, 0.022), (-0.13, 1.012, 0)])],
-        // 12 jonc de calandre (cote y > 0) : lame fine au phare, plus large au coude, qui plonge en pointe le long de l'ecusson
-        [rounded([(0.56, 0.836, 0), (0.225, 0.848, 0.085), (0.088, 0.704, 0.012), (0.140, 0.717, 0.050), (0.252, 0.801, 0.085), (0.56, 0.809, 0)])],
     ]
 }

@@ -71,6 +71,14 @@ struct ValueFormatter: Hashable {
         }
     }
 
+    /// What a computer keeps with a fault: its distances are in kilometres.
+    func text(_ value: Int, of kind: FaultDetailKind) -> String {
+        switch kind {
+        case .distance, .firstSeenAt, .lastSeenAt, .distancePresent: format(Double(value), unit: "km", decimals: 0).text
+        case .occurrences, .cyclesSince: number(Double(value), decimals: 0)
+        }
+    }
+
     // MARK: Pieces
 
     func number(_ value: Double, decimals: Int, signed: Bool = false) -> String {

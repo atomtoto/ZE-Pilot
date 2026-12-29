@@ -43,6 +43,62 @@ struct DiagnosticsTests {
         #expect(model.faults.report?.faults.count == before, "The report stays what the scan found")
     }
 
+    /// The checks would be too old when the app runs again.
+    @Test func sendsNoClearingFromTheBackground() async throws {
+        let model = try await AppModel.demo(.parked)
+        let clear = clearing(try #require(model.library.definition.ecu("evc")), model)
+        await clear.check()
+        let authorization = try #require(clear.authorization)
+        let sending = Task { await clear.clear(authorization) }
+        while !clear.isBusy { await Task.yield() }
+        model.didEnterBackground()
+        await sending.value
+        guard case .done(let result) = clear.step else {
+            Issue.record("The owner must be told to scan again")
+            return
+        }
+        #expect(result == .unconfirmed)
+        #expect(!model.connection.log.contains { $0.direction == .sent && $0.text.contains("14FFFFFF") })
+    }
+
+    /// Simulated answers could not be told apart from real ones any more.
+    @Test(arguments: [true, false])
+    func forgetsOnlyTheDemo(isDemo: Bool) async throws {
+        let model = try AppModel.test(link: try FakeLink())
+        model.connect(to: isDemo ? .demo(.parked) : FakeLink.choice)
+        let soc = model.connection.values[SignalID.soc]
+        try await expectEventually { model.connection.isConnected && soc.isCurrent }
+        try await scan(model)
+        await model.console.send("ATRV", to: model.library.definition.ecus[0])
+        let report = try #require(model.faults.report)
+        #expect(report.isDemo == isDemo)
+        #expect(report.text(.en).contains("(Demo)") == isDemo)
+
+        model.connection.disconnect()
+        #expect((model.faults.report == nil) == isDemo)
+        #expect(model.faults.results.isEmpty == isDemo)
+        #expect(model.console.entries.isEmpty == isDemo)
+        #expect(soc.history.isEmpty == isDemo)
+        #expect(!soc.isCurrent && soc.absence == .notConnected)
+    }
+
+    @Test func keepsTheReportUntilTheNextConnectionWorks() async throws {
+        let link = try FakeLink()
+        let model = try AppModel.test(link: link)
+        model.connect(to: FakeLink.choice)
+        let soc = model.connection.values[SignalID.soc]
+        try await expectEventually { model.connection.isConnected && soc.isCurrent }
+        try await scan(model)
+        link.refusal = .unreachable(address: "192.0.2.1:35000")
+        model.connect(to: FakeLink.choice)
+        try await expectEventually { model.connection.problem == link.refusal }
+        #expect(model.faults.report != nil && !soc.history.isEmpty, "Nothing new was read")
+        link.refusal = nil
+        model.connect(to: FakeLink.choice)
+        try await expectEventually { model.connection.isConnected }
+        #expect(model.faults.report == nil && model.faults.results.isEmpty, "It may be another van")
+    }
+
     @Test(arguments: [DemoScenario.driving, .charging])
     func refusesToClear(scenario: DemoScenario) async throws {
         let model = try await AppModel.demo(scenario)

@@ -10,9 +10,10 @@ enum DiagnosticsRoute: Hashable {
 struct DiagnosticsView: View {
     @Environment(AppModel.self) private var model
     @State private var clearing: EcuDefinition?
+    @State private var path: [DiagnosticsRoute] = []
 
     var body: some View {
-        NavigationStack {
+        NavigationStack(path: $path) {
             List {
                 ScanSection()
                 ForEach(model.faults.results.filter { !$0.faults.isEmpty }) { result in
@@ -32,6 +33,8 @@ struct DiagnosticsView: View {
                 case .fault(let fault): FaultDetailView(fault: fault)
                 }
             }
+            // The demo starts or ends: the screens above are about the other van.
+            .onChange(of: model.connection.isDemo) { path = [] }
             .sheet(item: $clearing) { ecu in
                 ClearSheet(clear: ClearModel(
                     ecu: ecu, definition: model.library.definition, connection: model.connection, faults: model.faults

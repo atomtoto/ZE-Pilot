@@ -142,7 +142,7 @@ import Testing
         let unnamed = try #require(FaultParser(ecuId: "evc", layoutId: nil, catalog: definition.faultCatalog)
             .parse(bytes("FFFFFE0008"), format: .uds)?.first)
         let report = FaultReport(
-            date: Date(timeIntervalSince1970: 1_767_000_000), variant: .ze33, variantName: "Kangoo Z.E. 33",
+            date: Date(timeIntervalSince1970: 1_767_000_000), variant: .ze33, variantName: "Kangoo Z.E. 33", isDemo: false,
             odometer: 48213, entries: [
                 .init(ecu: definition[ecu: "evc"], result: .faults([fault, unnamed])),
                 .init(ecu: definition[ecu: "cluster"], result: .none),
@@ -176,5 +176,16 @@ import Testing
         #expect(french.contains("Compteur\u{A0}: 48213 km\n"))
         #expect(french.contains("- P0560-16 \(fault.title!.fr), \(fault.failure!.fr) (présent, mémorisé)\n"))
         #expect(french.contains("\(name("abs", .fr))\u{A0}: refus (22)\n"))
+    }
+
+    /// Simulated faults must not pass for those of a real van.
+    @Test func saysThatTheVanIsSimulated() async throws {
+        try await Harness.run { harness in
+            try await harness.connect()
+            let demo = try await reader(harness).scan(variant: .ze33, isDemo: true)
+            #expect(demo.text(.en).contains("\nKangoo Z.E. 33 (Demo)\n"))
+            #expect(demo.text(.fr).contains("\nKangoo Z.E. 33 (Démo)\n"))
+            #expect(try await reader(harness).scan(variant: .ze33).text(.en).contains("\nKangoo Z.E. 33\n"))
+        }
     }
 }

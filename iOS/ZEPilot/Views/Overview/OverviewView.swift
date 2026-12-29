@@ -69,8 +69,7 @@ private struct ChargingSection: View {
     var body: some View {
         let connection = model.connection
         let isCharging = connection.activity == .charging
-        let isPlugged = (connection.values[SignalID.plug].value ?? 0) != 0
-        if isCharging || isPlugged {
+        if isCharging || connection.isPluggedIn {
             Section {
                 ChargeStateRow()
                 ChargeValueRow(id: SignalID.mainsPower)

@@ -68,6 +68,9 @@ class AppModel(
     var choice: AdapterChoice? by mutableStateOf(null)
         private set
 
+    /** Whether the adapter of this connection answered. */
+    private var hasStarted = false
+
     /** Says more about a failed connection than the engine can. */
     var problem: LinkProblem? by mutableStateOf(null)
         private set
@@ -109,7 +112,7 @@ class AppModel(
         private set
 
     val recorder = Recorder(recordings, scope, clock, demand) { link?.monitor?.readings?.value.orEmpty() }
-    val faults = FaultsModel(this, definition, scope, clock) { variant }
+    val faults = FaultsModel(this, definition, scope, clock, { variant }, { isDemo })
     val console = ConsoleModel(this, definition, scope, clock)
     val identifications = IdentificationsModel(this, definition, scope)
 
@@ -153,6 +156,13 @@ class AppModel(
         }
     }
 
+    /** Connects to the last adapter, when the app opens and if the owner wants it. */
+    fun connectAutomatically() {
+        val adapter = settings.lastAdapter ?: return
+        // A request for Bluetooth out of nowhere would surprise: the owner opens the connection for that.
+        if (settings.connectsAutomatically && transports.isReady(adapter)) connect(adapter)
+    }
+
     fun disconnect() = replaceLink { null }
 
     /** Tries the last connection again, after a failure. */
@@ -169,10 +179,11 @@ class AppModel(
         requests.toList().forEach { it.cancel() }
         val wasDemo = isDemo
         forgetVan()
+        hasStarted = false
         val new = next()
-        // What a real van answered can still be shared once disconnected. Simulated answers cannot be
-        // told apart any more, and those of another van would be a mistake.
-        if (new != null || wasDemo) forgetAnswers()
+        // What a real van answered can still be read and shared. Simulated answers could not be told
+        // apart from them any more.
+        if (wasDemo) forgetAnswers()
         if (new == null) connection = ConnectionState.Disconnected
         // Undispatched and not cancellable: whatever comes next, the previous link gets closed.
         switching = scope.launch(start = CoroutineStart.UNDISPATCHED) {
@@ -213,12 +224,14 @@ class AppModel(
         connection = state
         when (state) {
             is ConnectionState.Connected -> {
+                forgetPreviousAnswers()
                 adapterInfo = state.adapter
                 connectedSince = connectedSince ?: clock.now()
                 // Only an adapter that works is worth coming back to.
                 settings.remember(from.choice)
             }
             ConnectionState.VehicleAsleep -> {
+                forgetPreviousAnswers()
                 settings.remember(from.choice)
                 if (adapterInfo == null) readAdapterInfo()
             }
@@ -270,6 +283,12 @@ class AppModel(
         answered.clear()
     }
 
+    /** It may be another van, even with the same adapter. Until it answers, the last one can be read. */
+    private fun forgetPreviousAnswers() {
+        if (!hasStarted) forgetAnswers()
+        hasStarted = true
+    }
+
     private fun forgetAnswers() {
         faults.forget()
         console.clear()
@@ -315,6 +334,9 @@ class AppModel(
         refresh()
         link?.monitor?.resume()
         recorder.isPaused = false
+        // The adapter may be within reach now. After a disconnection the owner chose, nothing starts, and
+        // nothing takes the place of another adapter the owner is trying.
+        if (connection is ConnectionState.Failed && choice == settings.lastAdapter) connectAutomatically()
     }
 
     fun enterBackground() {

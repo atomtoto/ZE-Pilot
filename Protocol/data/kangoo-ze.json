@@ -615,7 +615,7 @@
       "period": 15,
       "demand": "visible",
       "signals": [
-        {"id": "motor.inverterTemperature", "name": {"en": "Inverter temperature", "fr": "Température de l’onduleur"}, "category": "motor", "unit": "°C", "offset": 0, "length": 1, "add": -40, "invalidRaw": [0, 255], "min": -39, "max": 150, "evidence": {"ze22": "seen", "ze33": "published"}, "sources": ["ovms", "ecu"]}
+        {"id": "motor.inverterTemperature", "name": {"en": "Inverter temperature", "fr": "Température de l’onduleur"}, "category": "motor", "unit": "°C", "offset": 0, "length": 1, "add": -40, "invalidRaw": [0, 255], "min": -39, "max": 150, "evidence": {"ze22": "seen", "ze33": "seen"}, "sources": ["ze33log", "ovms", "ecu"]}
       ]
     },
     {
@@ -859,7 +859,7 @@
       "period": 5,
       "demand": "visible",
       "signals": [
-        {"id": "lowVoltage.converterLoad", "name": {"en": "12 V converter load", "fr": "Charge du convertisseur 12 V"}, "category": "lowVoltage", "unit": "%", "offset": 0, "length": 1, "scale": 0.390625, "invalidRaw": [255], "min": 0, "max": 100, "evidence": {"ze22": "seen", "ze33": "seen"}, "sources": ["kzs", "ecu"]}
+        {"id": "lowVoltage.converterLoad", "name": {"en": "12 V converter load", "fr": "Charge du convertisseur 12 V"}, "category": "lowVoltage", "unit": "%", "offset": 0, "length": 1, "scale": 0.390625, "invalidRaw": [255], "min": 0, "max": 100, "evidence": {"ze22": "seen", "ze33": "seen"}, "sources": ["kzs", "ze33log", "ecu"]}
       ]
     },
     {
@@ -1896,7 +1896,7 @@
       {"ecu": "peb", "layout": "peb.inv", "code": "0802", "name": {"en": "Inverter current sensor", "fr": "Capteur de courant de l’onduleur"}},
       {"ecu": "peb", "layout": "peb.inv", "code": "0803", "name": {"en": "High-voltage sensor", "fr": "Capteur de haute tension"}, "highVoltage": true},
       {"ecu": "peb", "layout": "peb.inv", "code": "0804", "name": {"en": "Inverter temperature sensor", "fr": "Capteur de température de l’onduleur"}},
-      {"ecu": "peb", "layout": "peb.inv", "code": "0805", "name": {"en": "Inverter too hot", "fr": "Température de l’onduleur"}},
+      {"ecu": "peb", "layout": "peb.inv", "code": "0805", "name": {"en": "Inverter temperature", "fr": "Température de l’onduleur"}},
       {"ecu": "peb", "layout": "peb.inv", "code": "0806", "name": {"en": "Coolant temperature", "fr": "Température du liquide de refroidissement"}},
       {"ecu": "peb", "layout": "peb.inv", "code": "0807", "name": {"en": "Overvoltage protection", "fr": "Protection contre les surtensions"}, "highVoltage": true},
       {"ecu": "peb", "layout": "peb.inv", "code": "0808", "name": {"en": "Inverter phase", "fr": "Phase de l’onduleur"}, "highVoltage": true},

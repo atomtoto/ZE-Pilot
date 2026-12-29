@@ -30,6 +30,9 @@ class LinkException(val problem: LinkProblem, cause: Throwable? = null) : IOExce
 /** Makes the transport for a real adapter. The demo needs none. */
 fun interface TransportFactory {
     fun create(choice: AdapterChoice): AdapterTransport
+
+    /** Whether it can be opened now without asking the owner for anything. */
+    fun isReady(choice: AdapterChoice): Boolean = true
 }
 
 /** Keeps the reason of a failure, of which the engine only passes on the message. */

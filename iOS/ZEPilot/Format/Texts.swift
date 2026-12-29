@@ -25,6 +25,7 @@ extension Error {
         case SessionError.vehicleAsleep: "The van is asleep"
         case SessionError.disconnected: "Not connected"
         case SessionError.brokenReply: "Answer not understood"
+        case is CancellationError: "Paused in the background"
         default: "No answer"
         }
     }

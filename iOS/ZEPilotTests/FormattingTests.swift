@@ -28,6 +28,22 @@ struct FormattingTests {
         #expect(french.format(value, unit: unit, decimals: decimals).text == fr)
     }
 
+    @Test(arguments: [FaultDetailKind.distance, .firstSeenAt, .lastSeenAt, .distancePresent])
+    func givesTheDistancesOfAFaultTheirUnit(kind: FaultDetailKind) {
+        #expect(miles.text(48213, of: kind) == "29,958\u{A0}mi")
+        #expect(french.text(48213, of: kind) == "48\u{202F}213\u{A0}km")
+    }
+
+    @Test(arguments: [FaultDetailKind.occurrences, .cyclesSince])
+    func countsWithoutAUnit(kind: FaultDetailKind) {
+        #expect(miles.text(12, of: kind) == "12")
+    }
+
+    @Test(arguments: [(-7, "7.0\u{A0}kW"), (7, "7.0\u{A0}kW"), (0, "0.0\u{A0}kW")])
+    func showsThePowerWithoutASign(power: Double, text: String) {
+        #expect(PowerBar.text(power, english) == text)
+    }
+
     @Test func neverShowsMinusZero() {
         #expect(english.number(-0.04, decimals: 1) == "0.0")
         #expect(english.number(-0.06, decimals: 1) == "-0.1")

@@ -16,4 +16,11 @@ class AndroidTransports(
         is AdapterChoice.Wifi -> TcpTransport(context, choice)
         is AdapterChoice.Demo -> throw IllegalArgumentException("The demo needs no link")
     }
+
+    override fun isReady(choice: AdapterChoice): Boolean {
+        if (choice !is AdapterChoice.Bluetooth) return true
+        // The permission may have been given since the app was last on screen.
+        radio.refresh()
+        return radio.availability.value == BluetoothAvailability.READY
+    }
 }

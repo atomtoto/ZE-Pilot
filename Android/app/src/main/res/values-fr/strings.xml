@@ -1,9 +1,9 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="tab_overview">Vue d’ensemble</string>
+    <string name="tab_overview">Aperçu</string>
     <string name="tab_battery">Batterie</string>
     <string name="tab_diagnostics">Diagnostic</string>
-    <string name="tab_recordings">Enregistrements</string>
+    <string name="tab_recordings">Logs</string>
     <string name="settings">Réglages</string>
     <string name="done">OK</string>
     <string name="cancel">Annuler</string>

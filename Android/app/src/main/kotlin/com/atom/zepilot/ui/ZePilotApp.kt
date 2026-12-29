@@ -21,6 +21,7 @@ import com.atom.zepilot.model.AdapterChoice
 import com.atom.zepilot.model.AppModel
 import com.atom.zepilot.transport.BluetoothRadio
 import com.atom.zepilot.ui.components.Message
+import com.atom.zepilot.ui.recordings.RecordingFailureDialog
 import com.atom.zepilot.ui.welcome.WelcomeScreen
 
 @Composable
@@ -58,6 +59,7 @@ private fun ReadyApp(app: AppModel, radio: BluetoothRadio, firstTab: Tab) {
             Box(if (isAwake) Modifier.keepScreenOn() else Modifier) {
                 MainScreen(radio, firstTab, isConnecting) { isConnecting = it }
             }
+            if (app.recorder.hasFailed) RecordingFailureDialog(app.recorder::forgetFailure)
         }
     }
 }

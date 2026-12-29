@@ -43,7 +43,7 @@ import ZEPilotCore
     }
 
     private func run(
-        _ request: String, to ecu: EcuDefinition?, _ work: @Sendable (ElmSession) async throws -> Entry.Outcome
+        _ request: String, to ecu: EcuDefinition?, _ work: @escaping @Sendable (ElmSession) async throws -> Entry.Outcome
     ) async {
         let id = add(request, to: ecu, outcome: .waiting)
         let outcome: Entry.Outcome

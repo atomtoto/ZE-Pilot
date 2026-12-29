@@ -101,6 +101,11 @@ class Recorder(
         progress = null
     }
 
+    /** The owner has read that the phone could not write: it is said once. */
+    fun forgetFailure() {
+        hasFailed = false
+    }
+
     private suspend fun reload() {
         recordings = store.list()
     }

@@ -32,8 +32,10 @@ public struct FaultReader: Sendable {
 
     /// Reads every computer in turn. One that fails never stops the others; only a lost adapter or
     /// a cancelled task does.
+    /// - Parameter isDemo: whether the van is simulated, which the report then says.
     public func scan(
         variant: VehicleVariant,
+        isDemo: Bool = false,
         onProgress: @Sendable (ScanProgress) -> Void = { _ in }
     ) async throws -> FaultReport {
         let date = clock.now()
@@ -46,7 +48,7 @@ public struct FaultReader: Sendable {
         let odometer = try await FreshValueReader(session: session, definition: definition).read(KnownSignal.odometer)
         return FaultReport(
             date: date, variant: variant, variantName: definition.variant(variant)?.name ?? variant.rawValue,
-            odometer: odometer, entries: entries
+            isDemo: isDemo, odometer: odometer, entries: entries
         )
     }
 

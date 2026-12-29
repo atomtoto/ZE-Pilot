@@ -1,7 +1,7 @@
 import Foundation
 import Testing
-import ZEPilotCore
 @testable import ZEPilot
+@testable import ZEPilotCore
 
 struct ConnectionTests {
     @Test func readsTheDemoVan() async throws {
@@ -63,6 +63,8 @@ struct ConnectionTests {
         try await expectEventually { model.connection.adapterInfo != nil }
         #expect(!model.connection.values[SignalID.soc].isCurrent)
         #expect(!model.needsScreen)
+        #expect(model.connection.canAskAdapter)
+        #expect(try await model.connection.exclusive { try await $0.readVoltage() } != nil)
         await #expect(throws: (any Error).self) {
             try await model.connection.exclusive { try await $0.request(model.library.definition.ecus[0], [0x22, 0x20, 0x02]) }
         }
@@ -81,6 +83,102 @@ struct ConnectionTests {
         #expect(speed.date == last)
         model.willEnterForeground()
         try await expectEventually { speed.isCurrent }
+    }
+
+    @Test func cutsShortWhatBorrowedTheAdapterInTheBackground() async throws {
+        let model = try await AppModel.demo(.parked)
+        let connection = model.connection
+        let running = Task { try await connection.exclusive { _ in try await Task.sleep(for: .seconds(10)) } }
+        try await Task.sleep(for: .milliseconds(50))
+        // These wait for their turn.
+        let waiting = Task { try await connection.exclusive { await $0.info } }
+        model.faults.startScan(variant: .ze33)
+        let sending = Task { await model.console.send("222002", to: model.library.definition.ecus[0]) }
+        try await Task.sleep(for: .milliseconds(50))
+        model.didEnterBackground()
+        await #expect(throws: CancellationError.self) { try await running.value }
+        await #expect(throws: CancellationError.self) { try await waiting.value }
+        await sending.value
+        try await expectEventually { !model.faults.isScanning }
+        let reason: LocalizedStringResource = "Paused in the background"
+        #expect(model.faults.problem == reason)
+        #expect(model.console.entries.map(\.outcome.text) == [String(localized: reason)])
+
+        model.willEnterForeground()
+        _ = try await connection.exclusive { await $0.info }
+    }
+
+    @Test func startsAgainOnlyAfterAFailure() async throws {
+        let link = try FakeLink(refusal: .unreachable(address: "192.0.2.1:35000"))
+        let model = try AppModel.test(link: link)
+        func leaveAndComeBack() {
+            model.didEnterBackground()
+            model.willEnterForeground()
+        }
+        model.settings.hasSeenWelcome = true
+        model.settings.lastAdapter = FakeLink.choice
+        leaveAndComeBack()
+        #expect(!model.connection.hasSession, "Nothing failed yet")
+        model.connectAutomatically()
+        try await expectEventually { model.connection.problem == link.refusal }
+
+        model.willEnterForeground()
+        #expect(!model.connection.hasSession, "The app did not leave the screen")
+        model.settings.connectsAutomatically = false
+        leaveAndComeBack()
+        #expect(!model.connection.hasSession)
+        model.settings.connectsAutomatically = true
+        link.refusal = nil
+        leaveAndComeBack()
+        try await expectEventually { model.connection.isConnected }
+        #expect(link.openings == 2)
+
+        link.refusal = .unreachable(address: "192.0.2.2:35000")
+        model.connect(to: .wifi(host: "192.0.2.2", port: 35000))
+        try await expectEventually { model.connection.problem == link.refusal }
+        leaveAndComeBack()
+        #expect(!model.connection.hasSession, "The owner is trying another adapter")
+        link.refusal = nil
+        model.connect(to: FakeLink.choice)
+        try await expectEventually { model.connection.isConnected }
+
+        model.connection.disconnect()
+        leaveAndComeBack()
+        #expect(!model.connection.hasSession, "The owner chose to disconnect")
+        model.connect(to: .demo(.parked))
+        model.connection.disconnect()
+        leaveAndComeBack()
+        #expect(!model.connection.hasSession)
+    }
+
+    @Test func keepsTheLogOfAFailedConnection() async throws {
+        var quirks = SimulatedAdapter.Quirks()
+        quirks.refusedCommands = ["ATH1"]
+        let model = try AppModel.test(link: try FakeLink(quirks: quirks))
+        model.connect(to: FakeLink.choice)
+        try await expectEventually { model.connection.problem == .unsupported(command: "ATH1") }
+        #expect(model.connection.log.contains { $0.direction == .sent && $0.text == "ATH1" })
+        model.connect(to: .demo(.parked))
+        #expect(model.connection.log.isEmpty, "It belongs to the connection before")
+    }
+
+    @Test func explainsAFailure() {
+        let opening = ConnectionFailure.transport(message: "")
+        #expect(ConnectionProblem(.lost, link: nil) == .lost)
+        #expect(ConnectionProblem(.lost, link: .silent) == .lost, "Said by the last attempt to come back")
+        #expect(ConnectionProblem(.lost, link: .bluetoothOff) == .bluetoothOff)
+        #expect(ConnectionProblem(opening, link: .silent) == .silent)
+        #expect(ConnectionProblem(opening, link: .notAnAdapter) == .notAnAdapter)
+        #expect(ConnectionProblem(.adapterSilent, link: nil) == .silent)
+    }
+
+    @Test(arguments: [(0, false), (2, true), (4, true), (6, true), (7, false), (nil, false)])
+    func knowsWhetherACableIsPluggedIn(state: Double?, isPluggedIn: Bool) throws {
+        let connection = try AppModel.test().connection
+        connection.values.apply([Reading(
+            signalId: SignalID.plug, value: state, text: nil, raw: [], date: .now, status: state == nil ? .invalid : .valid, lifetime: 60
+        )], at: .now)
+        #expect(connection.isPluggedIn == isPluggedIn)
     }
 
     @Test func changesTheVanOfTheDemo() async throws {

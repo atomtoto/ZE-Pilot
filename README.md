@@ -11,7 +11,7 @@ It asks the van's own computers, not only the generic OBD-II ones.
 
 - **Overview:** charge, range, power used or recovered, speed, charging in progress
 - **Battery:** health, temperatures, power limits, and the voltage of each of the 96 cells
-- **Values:** 175 values from 15 computers, with their history and their source
+- **Values:** 125 values from 7 computers, with their history and their source
 - **Diagnostics:** fault codes of every computer, and a console that only accepts read requests
 - **Recordings:** trips and charges, with charts and CSV export
 - **Demo:** a simulated van, to try everything without an adapter

@@ -74,6 +74,16 @@ class DefinitionTest {
         assertNull(definition.signal("motor.rotorTemperature")!!.evidence(Protocol.ze33))
     }
 
+    /** Only these sources hold answers of a Z.E. 33 or of its battery. */
+    @Test
+    fun whatAZe33AnsweredHasASourceThatShowsIt() {
+        val witnesses = setOf("wican", "ze33log", "pack36")
+        val answered = definition.signalSources.flatMap { it.signals }
+            .filter { it.evidence(Protocol.ze33) in setOf(EvidenceLevel.CONFIRMED, EvidenceLevel.SEEN) }
+        assertTrue(answered.isNotEmpty())
+        assertEquals(emptyList<String>(), answered.filter { witnesses.intersect(it.sources).isEmpty() }.map { it.id })
+    }
+
     @Test
     fun neverBorrowsTheNameOfAnotherComputer() {
         val catalog = definition.faultCatalog

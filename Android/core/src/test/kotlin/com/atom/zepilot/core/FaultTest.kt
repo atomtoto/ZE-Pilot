@@ -1,7 +1,9 @@
 package com.atom.zepilot.core
 
 import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
+import kotlinx.coroutines.launch
 import kotlinx.coroutines.test.TestScope
 import kotlinx.coroutines.test.runTest
 import org.junit.Assert.assertEquals
@@ -128,7 +130,7 @@ class FaultTest {
     fun scansTheWholeVanWhateverEachComputerAnswers() = runTest {
         val session = readySession(parked(), backgroundScope)
         val progress = mutableListOf<ScanProgress>()
-        val report = FaultScanner(session, definition, clock).scan(Protocol.ze33, progress::add)
+        val report = FaultScanner(session, definition, clock).scan(Protocol.ze33, isDemo = false, progress::add)
 
         assertEquals(definition.ecus.map { it.id }, progress.map { it.ecuId })
         assertEquals(definition.ecus.indices.toList(), progress.map { it.done })
@@ -161,7 +163,7 @@ class FaultTest {
         val fault = fault("FF05601629")
         val unnamed = fault("FFFFFE0008")
         val report = FaultReport(
-            Instant.ofEpochSecond(1_767_000_000), Protocol.ze33, 48213.0,
+            Instant.ofEpochSecond(1_767_000_000), Protocol.ze33, isDemo = false, 48213.0,
             listOf(
                 EcuReport(evc, EcuScanResult.Faults(listOf(fault, unnamed))),
                 EcuReport(Protocol.ecu("cluster"), EcuScanResult.None),
@@ -197,6 +199,10 @@ class FaultTest {
         assertTrue(french, "Compteur\u00A0: 48213 km\n" in french)
         assertTrue(french, "- P0560-16 ${fault.title.fr}, ${fault.failure.fr} (présent, mémorisé)\n" in french)
         assertTrue(french, "${name("abs", Language.FRENCH)}\u00A0: refus (22)\n" in french)
+
+        val demo = report.copy(isDemo = true)
+        assertEquals("${Protocol.ze33.name} (Demo)", demo.text(english, ZoneOffset.UTC).lines()[2])
+        assertEquals("${Protocol.ze33.name} (Démo)", demo.text(Language.FRENCH, ZoneOffset.UTC).lines()[2])
     }
 
     /** Every version of a computer has its own meaning of the codes: none is chosen by chance. */
@@ -213,7 +219,7 @@ class FaultTest {
     @Test
     fun theOlderVanHasItsOwnFaultAndNoChargeController() = runTest {
         val session = readySession(parked(Protocol.ze22), backgroundScope)
-        val report = FaultScanner(session, definition, clock).scan(Protocol.ze22)
+        val report = FaultScanner(session, definition, clock).scan(Protocol.ze22, isDemo = false)
         val results = report.results.associate { it.ecu.id to it.result }
         assertEquals(listOf("P0112-16"), results.getValue("bcb").codes())
         assertEquals(EcuScanResult.NoAnswer, results["vccu"])
@@ -364,6 +370,32 @@ class FaultTest {
         assertFalse(result.accepted)
         assertNull(result.refusal)
         assertEquals(listOf("P0560-16"), result.remaining.codes())
+        assertEquals(0, adapter.commands.count { "14FFFFFF" in it })
+    }
+
+    /** The owner leaves the app after the last check of the speed, while the adapter is made ready. */
+    @Test
+    fun sendsNothingOnceCancelled() = runTest {
+        lateinit var clearing: Job
+        val adapter = ScriptedAdapter {
+            when (it.dropLast(it.length % 2)) {
+                "03222003" -> "7EC0562200300000000"
+                "032233B6" -> "7EC046233B600000000"
+                "03222238" -> "7EC0462223801000000"
+                "0414FFFFFF" -> "7EC0154"
+                "ATSTFF" -> "OK".also { clearing.cancel() }
+                else -> ScriptedAdapter.setting(it)
+            }
+        }
+        val session = readySession(adapter, backgroundScope)
+        val clearer = FaultClearer(session, definition, clock)
+        val authorization = clearer.prepare(evc)!!.authorization!!
+        clearing = launch { clearer.clear(authorization) }
+        clearing.join()
+        assertTrue(clearing.isCancelled)
+        assertEquals("ATSTFF", adapter.commands.last())
+        assertNotNull("the session still works", clearer.prepare(evc)!!.authorization)
+        assertTrue("the usual waiting time is back", "ATST32" in adapter.commands.takeLastWhile { it != "ATSTFF" })
         assertEquals(0, adapter.commands.count { "14FFFFFF" in it })
     }
 

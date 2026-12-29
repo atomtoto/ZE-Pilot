@@ -1,6 +1,8 @@
 import Foundation
 import RealityKit
+import SwiftUI
 import Testing
+import UIKit
 @testable import ZEPilot
 
 struct VanPoseTests {
@@ -48,5 +50,26 @@ struct VanPoseTests {
         #expect(van.findEntity(named: "Optique") != nil && van.findEntity(named: "Eclair") != nil)
         let size = van.visualBounds(relativeTo: nil).extents
         #expect((3.5...4.5).contains(size.z) && (1.6...2.3).contains(size.x) && (1.5...2.0).contains(size.y))
+    }
+
+    /// Its updates must not keep the scene once its screen is closed.
+    @Test func leavesTheMemoryWithItsScreen() async throws {
+        let screen = try #require(UIApplication.shared.connectedScenes.compactMap { $0 as? UIWindowScene }.first)
+        let window = UIWindow(windowScene: screen)
+        weak var scene: VanScene?
+        do {
+            let van = VanScene(poses[0])
+            scene = van
+            window.rootViewController = UIHostingController(rootView: RealityView { content in
+                content.camera = .virtual
+                van.start(in: content)
+            })
+            window.isHidden = false
+            try await expectEventually { van.isReady }
+        }
+        #expect(scene != nil)
+        window.rootViewController = nil
+        window.isHidden = true
+        try await expectEventually { scene == nil }
     }
 }

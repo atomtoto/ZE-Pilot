@@ -44,12 +44,13 @@ final class VanScene {
     }
 
     /// Call it once the model is in the view.
-    func start(_ subscription: EventSubscription) {
-        self.subscription = subscription
+    func start(in content: RealityViewCameraContent) {
+        // Weak, or the scene and its subscription would keep each other for ever.
+        subscription = content.subscribe(to: SceneEvents.Update.self) { [weak self] in self?.step($0.deltaTime) }
         isReady = true
     }
 
-    func step(_ time: TimeInterval) {
+    private func step(_ time: TimeInterval) {
         guard follower.pose != goal else { return }
         if jumps { follower.jump(to: goal) } else { follower.follow(goal, for: time) }
         place()

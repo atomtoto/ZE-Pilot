@@ -1,31 +1,30 @@
 import Foundation
+import ZEPilotCore
 
 /// The energy put into the battery since the connection, calculated from its power.
-struct ChargeMeter: Equatable {
-    /// Over a longer gap nothing is known: joining its ends would invent energy.
-    private static let longestGap: TimeInterval = 5
-
+struct ChargeMeter {
     /// kWh, nil until two readings follow each other during a charge.
     private(set) var energy: Double?
     private var last: Sample?
 
-    private struct Sample: Equatable {
+    private struct Sample {
         let date: Date
+        /// Over a longer gap than a reading stays current nothing is known: joining its ends would
+        /// invent energy.
+        let end: Date
         /// kW going into the battery.
         let power: Double
     }
 
-    /// - Parameter power: kW taken from the battery, negative while it charges.
-    mutating func add(power: Double, at date: Date, isCharging: Bool) {
-        guard isCharging else {
+    /// - Parameter reading: the calculated power, negative while the battery charges.
+    mutating func add(_ reading: Reading, at now: Date, isCharging: Bool) {
+        guard isCharging, reading.isFresh(at: now), let power = reading.value else {
             last = nil
             return
         }
-        let sample = Sample(date: date, power: max(0, -power))
-        if let last {
-            let time = date.timeIntervalSince(last.date)
-            guard time > 0 else { return }
-            if time <= Self.longestGap { energy = (energy ?? 0) + (last.power + sample.power) / 2 * time / 3600 }
+        let sample = Sample(date: now, end: now.addingTimeInterval(reading.lifetime), power: max(0, -power))
+        if let last, now > last.date, now <= last.end {
+            energy = (energy ?? 0) + (last.power + sample.power) / 2 * now.timeIntervalSince(last.date) / 3600
         }
         last = sample
     }

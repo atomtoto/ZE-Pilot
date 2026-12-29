@@ -67,7 +67,6 @@ fun RecordingsScreen(onConnection: () -> Unit, onRecording: (String) -> Unit) {
                         if (!app.isLive) FilledTonalButton(onConnection) { Text(stringResource(R.string.connect)) }
                     }
                 }
-                if (recorder.hasFailed) Text(stringResource(R.string.rec_failed), color = MaterialTheme.colorScheme.error)
                 Note(stringResource(R.string.rec_foreground), inset = 0.dp)
             }
         }
@@ -195,6 +194,17 @@ private fun RenameDialog(recording: RecordingMetadata, onDismiss: () -> Unit, on
             val date = LocalFormatter.current.dateAndTime(recording.start)
             OutlinedTextField(name, { name = it }, placeholder = { Text(date) }, singleLine = true)
         },
+    )
+}
+
+/** Whatever the screen: a recording can end by itself while the owner looks at something else. */
+@Composable
+internal fun RecordingFailureDialog(onDismiss: () -> Unit) {
+    AlertDialog(
+        onDismissRequest = onDismiss,
+        confirmButton = { TextButton(onDismiss) { Text(stringResource(R.string.done)) } },
+        title = { Text(stringResource(R.string.tab_recordings)) },
+        text = { Text(stringResource(R.string.rec_failed)) },
     )
 }
 

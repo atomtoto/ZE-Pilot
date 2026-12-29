@@ -13,7 +13,7 @@ class FaultScanner(
      * Asks every computer in turn. One that is silent or refuses does not stop the others: only a
      * lost connection does, with an [ElmError].
      */
-    suspend fun scan(variant: VehicleVariant, onProgress: (ScanProgress) -> Unit = {}): FaultReport {
+    suspend fun scan(variant: VehicleVariant, isDemo: Boolean, onProgress: (ScanProgress) -> Unit = {}): FaultReport {
         val date = clock.now()
         val reader = FaultReader(session, definition)
         val ecus = definition.ecus.filter { ecu -> ecu.faults != null || ecu.layouts.any { it.faults != null } }
@@ -22,6 +22,6 @@ class FaultScanner(
             EcuReport(ecu, reader.read(ecu))
         }
         val odometer = SignalReader(session, definition).read(SignalIds.ODOMETER)
-        return FaultReport(date, variant, odometer, results)
+        return FaultReport(date, variant, isDemo, odometer, results)
     }
 }

@@ -11,6 +11,7 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
@@ -26,6 +27,8 @@ import com.atom.zepilot.core.SignalIds
 import com.atom.zepilot.model.AppModel
 import com.atom.zepilot.model.Cells
 import com.atom.zepilot.model.ChargeLog
+import com.atom.zepilot.model.ValueCatalog
+import com.atom.zepilot.model.ValueCategory
 import com.atom.zepilot.model.ValueIds
 import com.atom.zepilot.ui.LocalApp
 import com.atom.zepilot.ui.LocalFormatter
@@ -61,14 +64,16 @@ private val SUMMARY = listOf(
 private val TEMPERATURES = listOf(
     SignalIds.BATTERY_TEMPERATURE, ValueIds.WARMEST, ValueIds.MODULE_MIN, ValueIds.MODULE_MEAN, ValueIds.MODULE_MAX,
 )
-private val WANTED = TILES.keys + SUMMARY + TEMPERATURES + ValueIds.BATTERY_LIMITS + ValueIds.BATTERY_COUNTERS +
-    ChargeLog.IDS + setOf(SignalIds.CELL, DerivedValues.CELL_DELTA, ValueIds.MODULE)
+
+/** All the values of the battery, shown here or not: the report lists them. */
+internal fun batteryDemand(values: ValueCatalog): Set<String> =
+    values.of(ValueCategory.BATTERY).map { it.id }.toSet() + ValueIds.BATTERY_LIMITS + ValueIds.BATTERY_COUNTERS + ChargeLog.IDS
 
 @Composable
 fun BatteryScreen(onConnection: () -> Unit, onValue: (String) -> Unit) {
     val app = LocalApp.current
     var isReporting by rememberSaveable { mutableStateOf(false) }
-    Demand(WANTED)
+    Demand(remember(app.values) { batteryDemand(app.values) })
     TabScreen(
         title = stringResource(R.string.tab_battery),
         onConnection = onConnection,

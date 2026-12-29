@@ -83,7 +83,6 @@ private struct StepRow: View {
 
 private struct SessionSection: View {
     @Environment(AppModel.self) private var model
-    @Environment(\.valueFormatter) private var formatter
 
     var body: some View {
         let connection = model.connection
@@ -92,9 +91,7 @@ private struct SessionSection: View {
                 LabeledContent("Adapter", value: adapter.name)
                 LabeledContent("Link") { Text(adapter.linkName) }
             }
-            LabeledContent("Voltage at the socket") {
-                Text(connection.adapterInfo?.voltage.map { formatter.format($0, unit: "V", decimals: 1).text } ?? ValueFormatter.nothing)
-            }
+            SocketVoltageRow()
             LabeledContent("Status") { Text(connection.statusText) }
         }
         Section {

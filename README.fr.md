@@ -9,11 +9,11 @@ Elle interroge les calculateurs du van, et pas seulement l'OBD-II générique.
 
 ## Ce qu'elle fait
 
-- **Vue d'ensemble :** charge, autonomie, puissance consommée ou récupérée, vitesse, recharge en cours
+- **Aperçu :** charge, autonomie, puissance consommée ou récupérée, vitesse, recharge en cours
 - **Batterie :** santé, températures, limites de puissance, et tension de chacune des 96 cellules
-- **Valeurs :** 175 valeurs de 15 calculateurs, avec leur historique et leur source
+- **Valeurs :** 125 valeurs de 7 calculateurs, avec leur historique et leur source
 - **Diagnostic :** codes défaut de tous les calculateurs, et une console qui n'accepte que des lectures
-- **Enregistrements :** trajets et recharges, avec graphiques et export CSV
+- **Logs :** trajets et recharges, avec graphiques et export CSV
 - **Démo :** un van simulé, pour tout essayer sans adaptateur
 
 ZE Pilot ne fait que lire. Seule exception, l'effacement des codes défaut : à votre demande, un calculateur à la fois, van à l'arrêt.

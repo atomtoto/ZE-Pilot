@@ -34,26 +34,46 @@ import ZEPilotCore
     @ObservationIgnored private let settings: AppSettings
     /// The time the engine works with, also for what borrows the adapter.
     @ObservationIgnored let clock: EngineClock
+    @ObservationIgnored private let link: (AdapterChoice) -> (any AdapterLink)?
     @ObservationIgnored private var active: Active?
+    /// The log of the connection that failed, to get help with it.
+    @ObservationIgnored private var failedLog: AdapterLog?
+    /// Cancels each work that borrowed the adapter.
+    @ObservationIgnored private var requests: [UUID: () -> Void] = [:]
     @ObservationIgnored private var connectedSince: Date?
     @ObservationIgnored private var meter = ChargeMeter()
     @ObservationIgnored private var demands: [UUID: Set<String>] = [:]
     /// Called every second while connected, with the last readings.
     @ObservationIgnored var onTick: ([String: Reading], Date) -> Void = { _, _ in }
+    /// Whether the adapter of this connection answered.
+    @ObservationIgnored private var hasStarted = false
+    /// Called once per connection, when its adapter first answers.
+    @ObservationIgnored var onStart: () -> Void = {}
     /// Called when a connection ends, whatever the reason.
     @ObservationIgnored var onEnd: () -> Void = {}
 
-    init(library: VehicleLibrary, settings: AppSettings, clock: EngineClock = .system) {
+    /// - Parameter link: replaces the link to an adapter, for the tests.
+    init(
+        library: VehicleLibrary, settings: AppSettings, clock: EngineClock = .system,
+        link: @escaping (AdapterChoice) -> (any AdapterLink)? = { _ in nil }
+    ) {
         self.library = library
         self.settings = settings
         self.clock = clock
+        self.link = link
     }
 
     var isConnected: Bool {
         if case .connected = state { true } else { false }
     }
 
+    /// The adapter can be asked about itself, even while the van sleeps.
+    var canAskAdapter: Bool { isConnected || state == .vehicleAsleep }
+
     var isDemo: Bool { hasSession && adapter?.isDemo == true }
+
+    /// A cable is in the socket. The other states mean that there is none, or that the van does not know.
+    var isPluggedIn: Bool { [2, 4, 6].contains(values[SignalID.plug].value) }
 
     /// From the first attempt to the end, reconnections included.
     var hasSession: Bool {
@@ -67,10 +87,11 @@ import ZEPilotCore
 
     func connect(to choice: AdapterChoice) {
         let previous = end()
+        failedLog = nil
         adapter = choice
         problem = nil
         state = .connecting(.opening)
-        values.start()
+        hasStarted = false
 
         let (transport, link) = makeTransport(for: choice)
         let monitor = VehicleMonitor(
@@ -100,9 +121,11 @@ import ZEPilotCore
         Task { await monitor.stop() }
     }
 
-    /// Nothing is sent to the van while the app is in the background.
+    /// Nothing is sent to the van while the app is in the background: what borrowed the adapter is cut
+    /// short, except the exchange under way.
     func pause() {
         isPaused = true
+        requests.values.forEach { $0() }
         if let monitor = active?.monitor { Task { await monitor.pause() } }
     }
 
@@ -112,6 +135,8 @@ import ZEPilotCore
         // What was current before the pause may not be any more.
         tick()
         if let monitor = active?.monitor { Task { await monitor.resume() } }
+        // The pause may have cut this question short.
+        if state == .vehicleAsleep { readAdapterInfo() }
     }
 
     func refreshRateDidChange() {
@@ -119,16 +144,21 @@ import ZEPilotCore
         Task { [settings] in await monitor.setRefreshRate(settings.refreshRate) }
     }
 
-    /// Lends the adapter for the console, the fault codes and their clearing.
+    /// Lends the adapter for the console, the fault codes and their clearing. Throws
+    /// `CancellationError` when the app leaves the screen meanwhile.
     func exclusive<Value: Sendable>(
-        _ work: @Sendable (ElmSession) async throws -> Value
+        _ work: @escaping @Sendable (ElmSession) async throws -> Value
     ) async throws -> Value {
-        guard let active, !isPaused else { throw SessionError.disconnected }
-        return try await active.monitor.exclusive(work)
+        guard let monitor = active?.monitor, !isPaused else { throw SessionError.disconnected }
+        let request = Task { try await monitor.exclusive(work) }
+        let id = UUID()
+        requests[id] = request.cancel
+        defer { requests[id] = nil }
+        return try await withTaskCancellationHandler { try await request.value } onCancel: { request.cancel() }
     }
 
-    /// The lines exchanged with the adapter, without the number of the van.
-    var log: [AdapterLogEntry] { active?.monitor.log.redacted() ?? [] }
+    /// The lines exchanged with the adapter, without the number of the van. They stay after a failure.
+    var log: [AdapterLogEntry] { (active?.monitor.log ?? failedLog)?.redacted() ?? [] }
 
     // MARK: Demand
 
@@ -145,6 +175,7 @@ import ZEPilotCore
     // MARK: Following the engine
 
     private func makeTransport(for choice: AdapterChoice) -> (any AdapterTransport, (any AdapterLink)?) {
+        if let link = link(choice) { return (link, link) }
         switch choice {
         case .bluetooth(let id, let name):
             let link = BluetoothLink(id: id, name: name, central: bluetooth, catalog: library.adapters)
@@ -163,7 +194,8 @@ import ZEPilotCore
         guard let ended = active else { return nil }
         active = nil
         ended.tasks.forEach { $0.cancel() }
-        values.stop()
+        // Simulated charts could not be told apart from those of a real van.
+        values.stop(keepsCharts: !isDemo)
         adapterInfo = nil
         layouts = [:]
         answeredEcus = []
@@ -189,19 +221,30 @@ import ZEPilotCore
     private func didChange(to newState: ConnectionState) {
         switch newState {
         case .connected(let info):
+            start()
             adapterInfo = info
             connectedSince = connectedSince ?? clock.now()
             rememberAdapter()
         case .vehicleAsleep:
+            start()
             rememberAdapter()
             readAdapterInfo()
         case .failed(let failure):
-            problem = active?.link?.problem ?? ConnectionProblem(failure)
+            problem = ConnectionProblem(failure, link: active?.link?.problem)
             let monitor = end()
+            failedLog = monitor?.log
             Task { await monitor?.stop() }
         case .disconnected, .connecting, .reconnecting: break
         }
         state = newState
+    }
+
+    /// The connection works: what the one before left makes room for it.
+    private func start() {
+        guard !hasStarted else { return }
+        hasStarted = true
+        values.start()
+        onStart()
     }
 
     private func rememberAdapter() {
@@ -212,7 +255,7 @@ import ZEPilotCore
     private func readAdapterInfo() {
         guard adapterInfo == nil, let monitor = active?.monitor else { return }
         Task {
-            let info = try? await monitor.exclusive { await $0.info }
+            let info = try? await exclusive { await $0.info }
             if active?.monitor === monitor, adapterInfo == nil { adapterInfo = info }
         }
     }
@@ -221,8 +264,8 @@ import ZEPilotCore
         let now = clock.now()
         values.apply(readings, at: now)
         activity = VehicleActivity(readings: values.readings, at: now)
-        if let power = readings.first(where: { $0.signalId == SignalID.power }), let value = power.value {
-            meter.add(power: value, at: power.date, isCharging: activity == .charging)
+        if let power = readings.first(where: { $0.signalId == SignalID.power }) {
+            meter.add(power, at: now, isCharging: activity == .charging)
             energyAdded = meter.energy
         }
     }
@@ -238,7 +281,13 @@ import ZEPilotCore
 }
 
 extension ConnectionProblem {
-    init(_ failure: ConnectionFailure) {
+    /// - Parameter link: what the link knows of the failure, usually more precise. Its silence is not:
+    ///   that is how the last attempt to come back to a lost adapter ends.
+    init(_ failure: ConnectionFailure, link: ConnectionProblem?) {
+        if let link, !(failure == .lost && link == .silent) {
+            self = link
+            return
+        }
         self = switch failure {
         case .transport, .adapterSilent: .silent
         case .adapterUnsupported(let command): .unsupported(command: command)

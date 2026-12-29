@@ -117,7 +117,7 @@ private struct VanTile: View {
                 content.camera = .virtual
                 guard let root = await van.load() else { return }
                 content.add(root)
-                van.start(content.subscribe(to: SceneEvents.Update.self) { van.step($0.deltaTime) })
+                van.start(in: content)
             } update: { _ in
                 van.jumps = reduceMotion
                 van.light(isDark: isDark, accent: icon.accent)

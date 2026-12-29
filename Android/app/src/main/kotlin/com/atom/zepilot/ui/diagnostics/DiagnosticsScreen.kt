@@ -96,16 +96,16 @@ private fun ScanCard(onConnection: () -> Unit) {
         }
         faults.problem?.let { Text(stringResource(it.label), color = MaterialTheme.colorScheme.error) }
         if (progress != null) return@CardColumn
-        if (!app.isConnected) {
-            Text(stringResource(R.string.diag_not_connected), style = MaterialTheme.typography.bodyMedium)
-            if (!app.isLive) FilledTonalButton(onConnection) { Text(stringResource(R.string.connect)) }
-            return@CardColumn
-        }
+        if (!app.isConnected) Text(stringResource(R.string.diag_not_connected), style = MaterialTheme.typography.bodyMedium)
         val context = LocalContext.current
         val language = LocalFormatter.current.language
         FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-            MainButton(faults::scan) {
-                Text(stringResource(if (report == null) R.string.diag_scan else R.string.diag_scan_again))
+            if (app.isConnected) {
+                MainButton(faults::scan) {
+                    Text(stringResource(if (report == null) R.string.diag_scan else R.string.diag_scan_again))
+                }
+            } else if (!app.isLive) {
+                FilledTonalButton(onConnection) { Text(stringResource(R.string.connect)) }
             }
             if (report != null) {
                 val title = stringResource(R.string.diag_report)

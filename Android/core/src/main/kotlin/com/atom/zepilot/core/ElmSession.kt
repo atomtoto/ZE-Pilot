@@ -2,7 +2,9 @@ package com.atom.zepilot.core
 
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.NonCancellable
+import kotlinx.coroutines.currentCoroutineContext
 import kotlinx.coroutines.delay
+import kotlinx.coroutines.ensureActive
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.withContext
@@ -117,7 +119,7 @@ class ElmSession(
      * Clears the faults of one computer: the only write there is, reached through [FaultClearer].
      *
      * It is sent once. It is never repeated, never shortened, and cannot be cancelled half-way, so
-     * that its outcome is always looked at.
+     * that its outcome is always looked at. Cancelled while the adapter is made ready, nothing is sent.
      *
      * Throws [ElmError.AdapterRestarted] without sending it when the adapter must be set up first:
      * that takes seconds, and the speed checked before would no longer be known.
@@ -127,7 +129,9 @@ class ElmSession(
         return turn.withLock {
             checkTheVanIsAwake()
             if (!setup.isReady || link.needsReset()) throw ElmError.AdapterRestarted()
-            withContext(NonCancellable) { ask(ecu, bytes, isPatient = true).reply }
+            makeReady(ecu, bytes, isPatient = true)
+            currentCoroutineContext().ensureActive()
+            withContext(NonCancellable) { send(ecu, bytes, isPatient = true).reply }
         }
     }
 
@@ -190,9 +194,18 @@ class ElmSession(
         isQuick: Boolean = false,
         isPatient: Boolean = false,
     ): Answer {
+        makeReady(ecu, bytes, isPatient)
+        return send(ecu, bytes, isQuick, isPatient)
+    }
+
+    private suspend fun makeReady(ecu: EcuDefinition, bytes: Bytes, isPatient: Boolean) {
         setup.setPatience(isPatient)
         if (bytes.size == AMBIGUOUS_LENGTH && !info.addsLengthByte) setup.confirmFraming()
         setup.select(ecu)
+    }
+
+    /** To the computer the adapter was made ready for. */
+    private suspend fun send(ecu: EcuDefinition, bytes: Bytes, isQuick: Boolean = false, isPatient: Boolean): Answer {
         // Normally the app writes the ISO-TP length itself, which adapters then send untouched.
         val length = if (info.addsLengthByte) "" else bytes.size.toHex(2)
         val command = length + bytes.hex + if (isQuick) ONE_ANSWER else ""

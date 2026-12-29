@@ -21,7 +21,7 @@ struct PowerBar: View {
 
     var body: some View {
         VStack(spacing: 10) {
-            Text(power.map { text($0) } ?? ValueFormatter.nothing)
+            Text(power.map { Self.text($0, formatter) } ?? ValueFormatter.nothing)
                 .font(.system(.title, design: .rounded).bold())
                 .monospacedDigit()
                 .contentTransition(.numericText())
@@ -74,10 +74,14 @@ struct PowerBar: View {
             .font(.subheadline)
     }
 
-    private func text(_ power: Double) -> String { formatter.format(power, unit: "kW", decimals: 1).text }
+    /// Without a sign: the side of the bar and the word tell the direction.
+    static func text(_ power: Double, _ formatter: ValueFormatter) -> String {
+        formatter.format(abs(power), unit: "kW", decimals: 1).text
+    }
 
     private var spokenValue: Text {
         guard let power else { return Text("Not available now") }
-        return isRecovering ? Text("Recovering \(text(-power))") : Text("Using \(text(max(0, power)))")
+        let text = Self.text(power, formatter)
+        return isRecovering ? Text("Recovering \(text)") : Text("Using \(text)")
     }
 }

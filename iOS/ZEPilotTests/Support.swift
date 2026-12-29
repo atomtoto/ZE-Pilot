@@ -25,12 +25,15 @@ extension UserDefaults {
 }
 
 extension AppModel {
-    static func test(variant: VehicleVariant = .ze33, speed: Double = 20) throws -> AppModel {
+    static func test(
+        variant: VehicleVariant = .ze33, speed: Double = 20, link: FakeLink? = nil
+    ) throws -> AppModel {
         let settings = AppSettings.empty()
         settings.variant = variant
         return AppModel(
             library: try .load(), settings: settings,
-            recordings: .temporaryDirectory.appending(path: "test-\(UUID().uuidString)"), clock: .fast(speed)
+            recordings: .temporaryDirectory.appending(path: "test-\(UUID().uuidString)"), clock: .fast(speed),
+            link: { $0.isDemo ? nil : link }
         )
     }
 
@@ -41,6 +44,38 @@ extension AppModel {
         try await expectEventually { model.connection.isConnected }
         return model
     }
+}
+
+/// The demo van behind a link that the app takes for a real one.
+final class FakeLink: AdapterLink {
+    static let choice = AdapterChoice.wifi(host: "192.0.2.1", port: 35000)
+
+    nonisolated let label = "Fake"
+    /// Why it does not open, or nil when it does.
+    var refusal: ConnectionProblem?
+    private(set) var problem: ConnectionProblem?
+    private(set) var openings = 0
+    private let adapter: SimulatedAdapter
+
+    init(quirks: SimulatedAdapter.Quirks = .init(), refusal: ConnectionProblem? = nil) throws {
+        let van = SimulatedVan(definition: try VehicleLibrary.load().definition, variant: .ze33, scenario: .parked)
+        adapter = SimulatedAdapter(van: van, quirks: quirks, clock: .fast(20))
+        self.refusal = refusal
+    }
+
+    // Not on the main actor, whose delays would look like those of the adapter in the fast time of the tests.
+    nonisolated var incoming: AsyncStream<[UInt8]> { get async { await adapter.incoming } }
+
+    func open() async throws {
+        openings += 1
+        problem = refusal
+        if let refusal { throw refusal }
+        await adapter.open()
+    }
+
+    nonisolated func write(_ bytes: [UInt8]) async throws { try await adapter.write(bytes) }
+
+    nonisolated func close() async { await adapter.close() }
 }
 
 /// Waits for something that the engine does in its own time.

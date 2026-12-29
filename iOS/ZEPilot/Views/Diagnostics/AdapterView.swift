@@ -35,9 +35,6 @@ struct AdapterView: View {
 
 private struct AdapterSection: View {
     @Environment(AppModel.self) private var model
-    @Environment(\.valueFormatter) private var formatter
-    /// Read again while the screen is open. Nil when the adapter did not answer.
-    @State private var voltage: Double?
 
     var body: some View {
         let connection = model.connection
@@ -52,9 +49,7 @@ private struct AdapterSection: View {
             if let info {
                 LabeledContent("Firmware", value: info.elmVersion)
                 if let chip = info.stn ?? info.deviceDescription { LabeledContent("Chip", value: chip) }
-                LabeledContent("Voltage at the socket") {
-                    Text(voltage.map { formatter.format($0, unit: "V", decimals: 1).text } ?? ValueFormatter.nothing).monospacedDigit()
-                }
+                SocketVoltageRow()
                 LabeledContent("Refused commands") {
                     if info.refusedCommands.isEmpty {
                         Text("None")
@@ -62,14 +57,6 @@ private struct AdapterSection: View {
                         Text(info.refusedCommands.joined(separator: ", ")).monospaced()
                     }
                 }
-            }
-        }
-        .task(id: connection.isConnected) {
-            voltage = nil
-            // Often enough to see the charge of the 12 V battery change, without slowing the rest.
-            while !Task.isCancelled, connection.isConnected {
-                voltage = try? await connection.exclusive { try await $0.readVoltage() }
-                try? await Task.sleep(for: .seconds(5))
             }
         }
     }

@@ -129,10 +129,12 @@ final class ValueBoard {
         for store in stores.values { store.reset(to: absence) }
     }
 
-    /// The connection is over: no value is current any more, but the charts stay.
-    func stop() {
+    /// The connection is over: no value is current any more, but the charts may stay.
+    func stop(keepsCharts: Bool = true) {
         absence = .notConnected
         readings = [:]
-        for store in stores.values { store.disconnect() }
+        for store in stores.values {
+            if keepsCharts { store.disconnect() } else { store.reset(to: absence) }
+        }
     }
 }

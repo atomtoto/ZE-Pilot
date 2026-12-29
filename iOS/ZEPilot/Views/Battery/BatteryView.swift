@@ -4,7 +4,7 @@ import ZEPilotCore
 struct BatteryView: View {
     static let summary = [
         SignalID.soc, SignalID.soh, SignalID.voltage, SignalID.current, SignalID.power, SignalID.energy,
-        SignalID.insulation, SignalID.contactors,
+        SignalID.insulation, "battery.insulationResistance", SignalID.contactors,
     ]
     static let temperatures = [
         SignalID.batteryTemperature, SignalID.warmestPoint, "lbc.temperatureMin", "lbc.temperatureMean", "lbc.temperatureMax",

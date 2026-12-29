@@ -75,14 +75,16 @@ import ZEPilotCore
         let (steps, reporter) = AsyncStream.makeStream(of: ScanProgress.self)
         let follower = Task { for await step in steps { progress = step } }
         do {
-            let report = try await connection.exclusive { [definition, clock = connection.clock] session in
-                try await FaultReader(session: session, definition: definition, clock: clock).scan(variant: variant) { reporter.yield($0) }
+            let report = try await connection.exclusive { [definition, clock = connection.clock, isDemo = connection.isDemo] session in
+                try await FaultReader(session: session, definition: definition, clock: clock)
+                    .scan(variant: variant, isDemo: isDemo) { reporter.yield($0) }
             }
+            // It may be stopped, or forgotten, just as it ends.
+            try Task.checkCancellation()
             self.report = report
             results = report.entries.map { EcuResult(ecu: $0.ecu, result: $0.result) }
-        } catch is CancellationError {
-            // The owner stopped it: the previous result stays.
         } catch {
+            // When the owner stopped it there is nothing to say. In any case the previous result stays.
             if !Task.isCancelled { problem = error.exchangeMessage }
         }
         reporter.finish()

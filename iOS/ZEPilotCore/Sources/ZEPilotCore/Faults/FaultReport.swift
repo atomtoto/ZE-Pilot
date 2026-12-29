@@ -10,6 +10,8 @@ public struct FaultReport: Hashable, Sendable {
     public let date: Date
     public let variant: VehicleVariant
     public let variantName: String
+    /// Made on the simulated van.
+    public let isDemo: Bool
     /// Kilometres, when the dashboard gave them.
     public let odometer: Double?
     /// One per computer, in the order of the definition.
@@ -24,7 +26,8 @@ public struct FaultReport: Hashable, Sendable {
     /// A plain text to keep or to send to a garage.
     public func text(_ language: AppLanguage, timeZone: TimeZone = .current) -> String {
         let words = ReportWords(language: language)
-        var lines = [words.title, date.formatted(Self.dateStyle(timeZone)), variantName]
+        let vanName = isDemo ? "\(variantName) (\(words.demo))" : variantName
+        var lines = [words.title, date.formatted(Self.dateStyle(timeZone)), vanName]
         if let odometer { lines.append(words.odometer(Int(odometer.rounded()))) }
         for entry in entries {
             let name = entry.ecu.name.text(in: language)
@@ -63,6 +66,7 @@ private struct ReportWords {
     }
 
     var title: String { pick("ZE Pilot fault report", "Rapport de défauts ZE Pilot") }
+    var demo: String { pick("Demo", "Démo") }
     var noFault: String { pick("no fault", "aucun défaut") }
     var noAnswer: String { pick("no answer", "pas de réponse") }
     var unreadable: String { pick("answer not understood", "réponse non comprise") }

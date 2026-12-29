@@ -1,6 +1,8 @@
 # Protocol
 
-What both apps know about the van and the adapters. Neither app contains any of it in code.
+What both apps know about the van and the adapters. Requests, positions, scales, names and fault texts are only here.
+
+The code of both apps refers to some values by their id, and to raw states of `charge.mode`, `charge.status`, `charge.plug` and `vehicle.key` to tell whether the van is charging, plugged in or on. To change one of those, change the code of both apps too.
 
 - `data/kangoo-ze.json`: computers, requests, values, broadcast frames, fault names, and the sources behind them.
 - `data/adapters.json`: Bluetooth LE services, names and Wi-Fi addresses of known adapters.

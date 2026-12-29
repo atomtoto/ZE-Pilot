@@ -58,6 +58,8 @@ class BleTransport(
         if (candidates.isNotEmpty()) link.speedUp()
         for (candidate in candidates) {
             if (answers(link, candidate)) return candidate
+            // Lost, and not silent: nothing is known about what the device is.
+            if (link.isClosed) throw IOException("The link was lost")
         }
         // One with the name of an adapter is not another kind of device: it is only silent.
         val isAdapter = candidates.isNotEmpty() && choice.name?.let(catalog.names::match) != null
@@ -72,7 +74,7 @@ class BleTransport(
                 do { val bytes = link.incoming.receive() } while (PROMPT !in bytes)
             } != null
         } catch (_: IOException) {
-            // Closed by the device or refused: the next candidate, or the next operation, will tell.
+            // Refused, or closed by the device: the caller looks at the link.
             false
         }
         if (!isAnswering) {

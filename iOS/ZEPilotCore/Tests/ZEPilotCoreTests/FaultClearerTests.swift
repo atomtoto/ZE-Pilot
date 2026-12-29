@@ -174,6 +174,31 @@ import Testing
         }
     }
 
+    /// The app leaves the screen between the last check of the speed and the request.
+    @Test func sendsNothingOnceCancelled() async throws {
+        try await VirtualTime.run { time in
+            let session = ElmSession.scripted(time) { command, _ in
+                switch command {
+                case "03222003", "032220031": .line("7EC0562200300000000")
+                case "032233B6": .line("7EC046233B600000000")
+                case "03222238": .line("7EC0462223801000000")
+                case "ATSTFF": .text("OK\r\r>", after: 1)
+                case Self.clearLine: .line("7EC0154")
+                default: ScriptedTransport.ordinary(command)
+                }
+            }
+            try await session.open()
+            let clearer = FaultClearer(session: session, definition: .kangoo, clock: time.clock)
+            let authorization = try #require(try await clearer.prepare(VehicleDefinition.kangoo[ecu: "evc"]).authorization)
+            let clearing = Task(executorPreference: time) { try await clearer.clear(authorization) }
+            try await time.sleep(0.5)
+            clearing.cancel()
+            await #expect(throws: CancellationError.self) { try await clearing.value }
+            #expect(clearings(session).isEmpty)
+            #expect(session.log.sent.last == "ATST32", "The adapter gets its usual waiting time back")
+        }
+    }
+
     @Test func sendsNothingToASleepingVan() async throws {
         try await Harness.run { harness in
             try await harness.connect()

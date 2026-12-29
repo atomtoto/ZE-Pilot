@@ -2261,7 +2261,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Vue d’ensemble"
+            "value" : "Aperçu"
           }
         }
       }
@@ -2492,7 +2492,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Enregistrements"
+            "value" : "Logs"
           }
         }
       }

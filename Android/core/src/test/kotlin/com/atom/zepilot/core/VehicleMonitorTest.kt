@@ -591,7 +591,7 @@ class VehicleMonitorTest {
         val bench = Bench(this, simulated())
         bench.monitor.start()
         bench.awaitConnected()
-        val scan = backgroundScope.async { bench.monitor.exclusive { FaultScanner(it, definition, clock).scan(Protocol.ze33) } }
+        val scan = backgroundScope.async { bench.monitor.exclusive { FaultScanner(it, definition, clock).scan(Protocol.ze33, isDemo = false) } }
         advanceTimeBy(300)
         scan.cancelAndJoin()
         val time = currentTime

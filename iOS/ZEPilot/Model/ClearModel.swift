@@ -59,6 +59,9 @@ import ZEPilotCore
             }
             faults.update(ecu.id, to: result.remaining)
             step = .done(result)
+        } catch is CancellationError {
+            // The app left the screen meanwhile: only a new scan tells what the computer holds.
+            step = .done(.unconfirmed)
         } catch {
             fail(error)
         }

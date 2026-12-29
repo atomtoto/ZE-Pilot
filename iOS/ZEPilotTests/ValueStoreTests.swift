@@ -80,24 +80,38 @@ struct ValueStoreTests {
 struct ChargeMeterTests {
     private let start = Date(timeIntervalSinceReferenceDate: 0)
 
-    @Test func addsWhatGoesIn() throws {
+    private func power(_ value: Double?, at seconds: TimeInterval, lifetime: TimeInterval = 5) -> Reading {
+        Reading(
+            signalId: SignalID.power, value: value, text: nil, raw: [], date: start + seconds,
+            status: value == nil ? .invalid : .valid, lifetime: lifetime
+        )
+    }
+
+    /// With the slow refresh rate, several seconds pass between two readings that are both current.
+    @Test(arguments: [(2.0, 5.0), (6, 9)])
+    func addsWhatGoesIn(step: TimeInterval, lifetime: TimeInterval) throws {
         var meter = ChargeMeter()
         #expect(meter.energy == nil)
-        for second in stride(from: 0.0, through: 3600, by: 2) { meter.add(power: -7, at: start + second, isCharging: true) }
+        for second in stride(from: 0, through: 3600, by: step) {
+            meter.add(power(-7, at: second, lifetime: lifetime), at: start + second, isCharging: true)
+        }
         #expect(abs(try #require(meter.energy) - 7) < 0.001)
     }
 
     @Test func inventsNothingOverAGap() {
         var meter = ChargeMeter()
-        meter.add(power: -7, at: start, isCharging: true)
-        meter.add(power: -7, at: start + 600, isCharging: true)
+        meter.add(power(-7, at: 0), at: start, isCharging: true)
+        meter.add(power(-7, at: 600), at: start + 600, isCharging: true)
+        #expect(meter.energy == nil)
+        meter.add(power(nil, at: 601), at: start + 601, isCharging: true)
+        meter.add(power(-7, at: 602), at: start + 602, isCharging: true)
         #expect(meter.energy == nil)
     }
 
     @Test func ignoresDriving() {
         var meter = ChargeMeter()
-        meter.add(power: -20, at: start, isCharging: false)
-        meter.add(power: -20, at: start + 1, isCharging: false)
+        meter.add(power(-20, at: 0), at: start, isCharging: false)
+        meter.add(power(-20, at: 1), at: start + 1, isCharging: false)
         #expect(meter.energy == nil)
     }
 }

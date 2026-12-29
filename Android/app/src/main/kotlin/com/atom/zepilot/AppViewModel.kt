@@ -20,7 +20,6 @@ import com.atom.zepilot.model.AdapterChoice
 import com.atom.zepilot.model.AppModel
 import com.atom.zepilot.model.AppSettings
 import com.atom.zepilot.transport.AndroidTransports
-import com.atom.zepilot.transport.BluetoothAvailability
 import com.atom.zepilot.transport.BluetoothRadio
 import java.io.IOException
 import kotlinx.coroutines.CoroutineScope
@@ -79,7 +78,7 @@ class AppViewModel(application: Application) : AndroidViewModel(application) {
             val ready = makeModel(files)
             state = ready
             if (!process.currentState.isAtLeast(Lifecycle.State.STARTED)) ready.model.enterBackground()
-            open(ready, options)
+            open(ready.model, options)
         }
     }
 
@@ -117,20 +116,15 @@ class AppViewModel(application: Application) : AndroidViewModel(application) {
         return State.Ready(model, radio)
     }
 
-    private fun open(ready: State.Ready, options: LaunchOptions) {
-        val model = ready.model
-        val settings = model.settings
-        options.accent?.let { settings.accent = it }
+    private fun open(model: AppModel, options: LaunchOptions) {
+        options.accent?.let { model.settings.accent = it }
         options.variantId?.let(model.definition::variant)?.let(model::change)
         if (options.demo != null) {
             model.skipWelcome()
             model.connect(AdapterChoice.Demo(options.demo))
-            return
+        } else {
+            model.connectAutomatically()
         }
-        val adapter = settings.lastAdapter ?: return
-        // A request for Bluetooth out of nowhere would surprise: the owner opens the connection for that.
-        val isReachable = adapter !is AdapterChoice.Bluetooth || ready.radio.availability.value == BluetoothAvailability.READY
-        if (settings.connectsAutomatically && isReachable) model.connect(adapter)
     }
 
     override fun onCleared() {

@@ -63,6 +63,7 @@ private struct DetailsSection: View {
     let fault: Fault
 
     @Environment(AppModel.self) private var model
+    @Environment(\.valueFormatter) private var formatter
     @State private var details: [FaultDetailKind: Int]?
     @State private var problem: LocalizedStringResource?
 
@@ -70,8 +71,10 @@ private struct DetailsSection: View {
         Section("Details") {
             if let details {
                 if details.isEmpty { Text("The computer gives no details for this fault.").foregroundStyle(.secondary) }
-                ForEach(FaultDetailKind.allCases.filter { details[$0] != nil }, id: \.self) { kind in
-                    LabeledContent { Text(details[kind] ?? 0, format: .number).monospacedDigit() } label: { Text(kind.name) }
+                ForEach(FaultDetailKind.allCases, id: \.self) { kind in
+                    if let value = details[kind] {
+                        LabeledContent { Text(formatter.text(value, of: kind)).monospacedDigit() } label: { Text(kind.name) }
+                    }
                 }
             } else if let problem {
                 Text(problem).foregroundStyle(.secondary)
@@ -79,7 +82,10 @@ private struct DetailsSection: View {
                 ProgressView()
             }
         }
-        .task {
+        // Asked again when the app comes back, because leaving it cuts the request short.
+        .task(id: model.connection.isPaused) {
+            guard details == nil, !model.connection.isPaused else { return }
+            problem = nil
             do { details = try await model.faults.details(of: fault) } catch { problem = error.exchangeMessage }
         }
     }

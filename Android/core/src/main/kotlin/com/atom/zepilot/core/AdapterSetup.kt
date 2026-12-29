@@ -145,6 +145,8 @@ internal class AdapterSetup(private val link: ElmLink) {
     /** How long the adapter waits for the van: a computer that asked for time needs more. */
     suspend fun setPatience(isPatient: Boolean) {
         if (waitsLonger == isPatient || NORMAL_WAIT in info.refusedCommands) return
+        // Noted before a longer wait is set: cancelled half-way, the adapter still gets its normal one back.
+        if (isPatient) waitsLonger = true
         link.accepts(if (isPatient) LONG_WAIT else NORMAL_WAIT)
         waitsLonger = isPatient
     }

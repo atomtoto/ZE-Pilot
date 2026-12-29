@@ -386,6 +386,9 @@ public actor ElmSession {
         try await select(ecu)
         let length = info.addsLengthByte ? "" : Hex.string([UInt8(request.bytes.count)])
         let line = length + Hex.string(request.bytes) + (expectsOneFrame ? "1" : "")
+        // Setting the adapter up takes time. A caller cancelled meanwhile may be an app about to be
+        // suspended: what it checked before would no longer be true once it runs again.
+        try Task.checkCancellation()
         let text = try await link.exchange(line, timeout: timeout)
         var messages: [[UInt8]] = []
         var frameCount = 0

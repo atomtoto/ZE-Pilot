@@ -49,6 +49,8 @@ internal class GattLink private constructor() : BluetoothGattCallback() {
     @Volatile
     private var writeSize = 20
 
+    val isClosed: Boolean get() = disconnected.isCompleted
+
     /** Bytes notified by the device. Ends when the link does. */
     val incoming: ReceiveChannel<ByteArray> get() = received
 

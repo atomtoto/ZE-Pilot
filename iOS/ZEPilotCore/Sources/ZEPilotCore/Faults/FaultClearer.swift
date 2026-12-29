@@ -69,6 +69,9 @@ public struct ClearResult: Hashable, Sendable {
     public let accepted: Bool
     public let refusal: NegativeCode?
     public let remaining: EcuScanResult
+
+    /// For a clearing that was cut short: nothing is known of what the computer still holds.
+    public static let unconfirmed = ClearResult(accepted: false, refusal: nil, remaining: .noAnswer)
 }
 
 /// Clears the fault codes of one computer: the only thing the app ever changes in the van.
@@ -110,7 +113,8 @@ public struct FaultClearer: Sendable {
         )
     }
 
-    /// Clears the codes, then reads what remains. The request is sent once and never repeated.
+    /// Clears the codes, then reads what remains. The request is sent once and never repeated. When the
+    /// task is cancelled before it left, it is not sent and `CancellationError` is thrown.
     public func clear(_ authorization: ClearAuthorization) async throws -> ClearResult {
         guard authorization.session === session else { throw ClearError.otherConnection }
         guard authorization.use() else { throw ClearError.alreadyUsed }

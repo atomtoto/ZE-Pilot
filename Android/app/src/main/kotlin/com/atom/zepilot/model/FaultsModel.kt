@@ -27,6 +27,7 @@ class FaultsModel(
     private val scope: CoroutineScope,
     private val clock: EngineClock,
     private val variant: () -> VehicleVariant,
+    private val isDemo: () -> Boolean,
 ) {
     /** The computer being read, null when no scan is running. */
     var progress: ScanProgress? by mutableStateOf(null)
@@ -52,7 +53,7 @@ class FaultsModel(
         job = scope.launch {
             try {
                 val answer = van.ask { session ->
-                    FaultScanner(session, definition, clock).scan(variant()) { progress = it }
+                    FaultScanner(session, definition, clock).scan(variant(), isDemo()) { progress = it }
                 }
                 when (answer) {
                     is VanAnswer.Success -> report = answer.value

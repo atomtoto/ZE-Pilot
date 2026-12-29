@@ -22,6 +22,7 @@ final class BluetoothLink: NSObject, AdapterLink {
     private let id: UUID
     private let central: BluetoothCentral
     private let matcher: BleProfileMatcher
+    private let names: AdapterNames
     private var output: AsyncStream<[UInt8]>.Continuation
     private var peripheral: CBPeripheral?
     private var port: Port?
@@ -37,13 +38,14 @@ final class BluetoothLink: NSObject, AdapterLink {
     private let subscribed = Awaited<Void>()
     private let answered = Awaited<Void>()
     private let written = Awaited<Void>()
-    private let writable = Awaited<Void>()
+    private let gate = WriteGate()
 
     init(id: UUID, name: String, central: BluetoothCentral, catalog: AdapterCatalog) {
         self.id = id
         label = name
         self.central = central
         matcher = BleProfileMatcher(catalog: catalog)
+        names = catalog.names
         (incoming, output) = AsyncStream.makeStream()
     }
 
@@ -108,9 +110,10 @@ final class BluetoothLink: NSObject, AdapterLink {
     }
 
     private func failWaiters() {
-        for waiter in [connected, discovered, subscribed, answered, written, writable] {
+        for waiter in [connected, discovered, subscribed, answered, written] {
             waiter.resolve(.failure(SessionError.disconnected))
         }
+        gate.close()
     }
 
     // MARK: Finding the serial port
@@ -135,7 +138,13 @@ final class BluetoothLink: NSObject, AdapterLink {
                 return
             }
         }
-        throw ConnectionProblem.notAnAdapter
+        throw Self.problem(name: label, hasCandidates: !candidates.isEmpty, names: names)
+    }
+
+    /// Why no port answered. A device with the name of an adapter is not another kind of device: it is
+    /// only silent.
+    static func problem(name: String, hasCandidates: Bool, names: AdapterNames) -> ConnectionProblem {
+        hasCandidates && names.match(name) != nil ? .silent : .notAnAdapter
     }
 
     private static func port(_ candidate: GattCandidate, in services: [CBService]) -> Port? {
@@ -175,8 +184,7 @@ final class BluetoothLink: NSObject, AdapterLink {
             case .withResponse:
                 try await written.value(within: Self.answerTime) { peripheral.writeValue(piece, for: port.write, type: type) }
             default:
-                // iOS drops what does not fit in its queue.
-                if !peripheral.canSendWriteWithoutResponse { try await writable.value(within: Self.answerTime) }
+                try await gate.pass(hasRoom: peripheral.canSendWriteWithoutResponse, within: Self.answerTime)
                 peripheral.writeValue(piece, for: port.write, type: type)
             }
         }
@@ -219,7 +227,7 @@ extension BluetoothLink: @MainActor CBPeripheralDelegate {
     }
 
     func peripheralIsReady(toSendWriteWithoutResponse peripheral: CBPeripheral) {
-        writable.resolve(.success(()))
+        gate.open()
     }
 }
 

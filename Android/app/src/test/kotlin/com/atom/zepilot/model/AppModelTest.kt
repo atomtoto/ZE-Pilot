@@ -12,6 +12,7 @@ import com.atom.zepilot.core.RefreshRate
 import com.atom.zepilot.core.SimulatedAdapter
 import com.atom.zepilot.core.SimulatedScenario
 import com.atom.zepilot.core.VehicleActivity
+import com.atom.zepilot.ui.battery.batteryDemand
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.test.StandardTestDispatcher
 import kotlinx.coroutines.test.TestScope
@@ -73,12 +74,17 @@ class AppModelTest {
         val settings = AppSettings(MemoryPreferences()).apply { isWelcomeDone = true }
         val opened = mutableListOf<SpyTransport>()
         var failure: LinkProblem? = null
+        var isReady = true
         val app = AppModel(
             Protocol.definition, Protocol.adapters, settings,
             RecordingStore(folder.root, Protocol.definition, StandardTestDispatcher(scope.testScheduler)),
-            transports = {
-                val van = SimulatedAdapter(Protocol.definition, Protocol.ze33, scenario, clock = clock)
-                SpyTransport(Failing(van), scope::currentTime).also { opened += it }
+            transports = object : TransportFactory {
+                override fun create(choice: AdapterChoice): AdapterTransport {
+                    val van = SimulatedAdapter(Protocol.definition, Protocol.ze33, scenario, clock = clock)
+                    return SpyTransport(Failing(van), scope::currentTime).also { opened += it }
+                }
+
+                override fun isReady(choice: AdapterChoice) = isReady
             },
             scope = scope.backgroundScope,
             engineScope = scope.backgroundScope,
@@ -104,6 +110,14 @@ class AppModelTest {
             app.connect(choice)
             wait(5.seconds)
             assertTrue("${app.connection}", app.isConnected)
+        }
+
+        /** The owner looks at something else for a while. */
+        fun leaveAndComeBack() {
+            app.enterBackground()
+            wait(1.minutes)
+            app.enterForeground()
+            wait(5.seconds)
         }
 
         fun value(id: String) = app.signals[id].value
@@ -264,7 +278,85 @@ class AppModelTest {
         assertNotNull(bench.value("battery.soc"))
     }
 
+    @Test
+    fun triesTheLastAdapterAgainWhenItComesBackAfterAFailure() = runTest {
+        val bench = Bench(this)
+        bench.settings.remember(VLINK)
+        bench.failure = LinkProblem.BluetoothOff
+        bench.app.connectAutomatically()
+        bench.wait(5.seconds)
+        assertTrue("${bench.app.connection}", bench.app.connection is ConnectionState.Failed)
+        bench.failure = null
+
+        bench.settings.connectsAutomatically = false
+        bench.leaveAndComeBack()
+        assertTrue("the owner does not want it", bench.app.connection is ConnectionState.Failed)
+        bench.settings.connectsAutomatically = true
+        bench.isReady = false
+        bench.leaveAndComeBack()
+        assertTrue("Bluetooth would have to be asked for", bench.app.connection is ConnectionState.Failed)
+        assertEquals(1, bench.opened.size)
+
+        bench.isReady = true
+        bench.leaveAndComeBack()
+        assertTrue("${bench.app.connection}", bench.app.isConnected)
+        assertEquals(VLINK, bench.app.choice)
+
+        val other = AdapterChoice.Wifi("192.168.0.10", 35000, null)
+        bench.failure = LinkProblem.BluetoothOff
+        bench.app.connect(other)
+        bench.wait(5.seconds)
+        bench.leaveAndComeBack()
+        assertEquals("the owner is trying another adapter", other, bench.app.choice)
+        assertTrue(bench.app.connection is ConnectionState.Failed)
+    }
+
+    @Test
+    fun keepsTheReportUntilTheNextConnectionWorks() = runTest {
+        val bench = Bench(this)
+        val app = bench.app
+        bench.connect()
+        app.faults.scan()
+        bench.wait(1.minutes)
+        val report = app.faults.report
+        assertNotNull(report)
+        app.disconnect()
+        bench.failure = LinkProblem.BluetoothOff
+        app.connect(VLINK)
+        bench.wait(5.seconds)
+        assertTrue("${app.connection}", app.connection is ConnectionState.Failed)
+        assertEquals("nothing new was read", report, app.faults.report)
+        bench.failure = null
+        bench.connect()
+        assertNull("it may be another van", app.faults.report)
+    }
+
+    @Test
+    fun staysDisconnectedWhenItComesBack() = runTest {
+        val bench = Bench(this)
+        bench.connect()
+        bench.app.disconnect()
+        bench.leaveAndComeBack()
+        assertEquals("chosen by the owner", ConnectionState.Disconnected, bench.app.connection)
+        bench.connect(AdapterChoice.Demo(SimulatedScenario.PARKED))
+        bench.app.disconnect()
+        bench.leaveAndComeBack()
+        assertEquals("the demo neither", ConnectionState.Disconnected, bench.app.connection)
+        assertEquals(1, bench.opened.size)
+    }
+
     // What the screens ask for
+
+    @Test
+    fun theBatteryScreenReadsAllThatItsReportLists() = runTest {
+        val bench = Bench(this)
+        val app = bench.app
+        bench.connect()
+        app.demand.set(this, batteryDemand(app.values))
+        bench.wait(2.minutes)
+        val listed = app.values.of(ValueCategory.BATTERY).filter { !it.isArray && it.isProvided(app.layouts) }
+        assertEquals(emptyList<String>(), listed.map { it.id }.filter { bench.value(it) == null })
+    }
 
     @Test
     fun readsWhatTheScreensShow() = runTest {
@@ -325,11 +417,21 @@ class AppModelTest {
         assertNull(faults.progress)
         val fault = faults.report!!.faults.first()
         assertSame(fault, faults.fault(fault.ecuId, fault.codeText))
+        assertFalse(faults.report!!.isDemo)
         bench.app.disconnect()
         bench.wait(1.seconds)
         assertNotNull("the owner can still read it", faults.report)
-        bench.app.connect(VLINK)
+        bench.connect()
         assertNull("it may be another van", faults.report)
+    }
+
+    @Test
+    fun theReportOfTheDemoSaysSo() = runTest {
+        val bench = Bench(this)
+        bench.connect(AdapterChoice.Demo(SimulatedScenario.PARKED))
+        bench.app.faults.scan()
+        bench.wait(1.minutes)
+        assertTrue(bench.app.faults.report!!.isDemo)
     }
 
     @Test
@@ -496,6 +598,8 @@ class AppModelTest {
         bench.wait(1.seconds)
         assertTrue(bench.app.recorder.hasFailed)
         assertFalse(bench.app.recorder.isRecording)
+        bench.app.recorder.forgetFailure()
+        assertFalse("said once", bench.app.recorder.hasFailed)
     }
 
     // Welcome

@@ -32,6 +32,10 @@ struct ResourceTests {
         for id in ids { #expect(library.signal(id) != nil, "\(id) is not in the definition") }
     }
 
+    @Test func summaryOfTheBatteryHasItsInsulation() {
+        #expect(BatteryView.summary.contains("battery.insulationResistance"))
+    }
+
     @Test func iconsExist() {
         let alternates = (Bundle.main.object(forInfoDictionaryKey: "CFBundleIcons") as? [String: Any])?["CFBundleAlternateIcons"]
         let names = (alternates as? [String: Any]).map { Set($0.keys) } ?? []

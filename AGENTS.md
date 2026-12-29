@@ -23,7 +23,7 @@ iOS and Android apps, and the protocol, to talk to a Renault Kangoo Z.E. over CA
 
 # Icons
 
-`Design/AppIcon` holds the Icon Composer icons and the 3D model they come from (see its `README.md`). `icons/`, `previews/` and `KangooZE.usdz` are generated: do not edit them by hand. Change `src/`, then run `Design/AppIcon/build.sh` (`build.sh 48` for a quick try). It only needs Xcode. It also exports `iOS/ZEPilot/Van/KangooZE.usdz`, the light model of the icon picker.
+`Design/AppIcon` holds the Icon Composer icons and the 3D model they come from (see its `README.md`). `icons/`, `previews/` and `KangooZE.usdz` are generated: do not edit them by hand. Change `src/`, then run `Design/AppIcon/build.sh` (`build.sh 48` for a quick try). It only needs Xcode. It also exports what the icon picker shows: `iOS/ZEPilot/Van/KangooZE.usdz`, the light model that turns, and the `IconPictures` of the asset catalog, the real icons at rest.
 
 # Android
 

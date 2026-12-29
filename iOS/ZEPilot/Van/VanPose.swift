@@ -41,6 +41,14 @@ struct VanPose: Equatable {
         return pose
     }
 
+    /// So close that one can take the place of the other without a jump.
+    func isNear(_ other: VanPose) -> Bool {
+        let gap = (numbers - other.numbers) / Self.nearness
+        return gap.max() < 1 && gap.min() > -1
+    }
+
+    private static let nearness: SIMD8<Float> = [2, 2, 0.04, 0.04, 0.03, 0.03, 0.03, 6]
+
     /// Follows a pose like a spring that never overshoots.
     struct Follower {
         private(set) var pose: VanPose

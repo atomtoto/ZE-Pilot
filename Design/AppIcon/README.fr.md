@@ -38,7 +38,8 @@ Le fourgon et les vitres ont une image de jour et une image de nuit, choisies pa
   de `make_icons.py` crée une icône ou une couleur (la carrosserie reflète le fond, d'où un rendu par couleur)
 - `src/make_icons.py` : dégradés de fond et réglages Icon Composer
 
-Puis `./build.sh` (ou `./build.sh 48` pour un essai rapide). Xcode suffit, aucune dépendance.
+Puis `./build.sh` (ou `./build.sh 48` pour un essai rapide). Xcode suffit, aucune dépendance. `./build.sh images` refait seulement
+les images, dont celles de l'app iOS, à partir des icônes déjà là.
 
 L'écusson de calandre porte un éclair et non le losange de Renault, qui est une marque déposée. L'éclair est dessiné
 pour ce projet : Apple n'autorise pas les SF Symbols, ni les dessins trop ressemblants, dans une icône d'app.

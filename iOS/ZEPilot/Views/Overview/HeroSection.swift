@@ -49,7 +49,7 @@ private struct ChargeHero: View {
     var body: some View {
         // Side by side, the largest texts would leave no room for the van.
         let layout = typeSize.isAccessibilitySize
-            ? AnyLayout(VStackLayout(alignment: .leading, spacing: 12)) : AnyLayout(HStackLayout(spacing: 0))
+            ? AnyLayout(VStackLayout(alignment: .leading, spacing: 12)) : AnyLayout(HStackLayout(spacing: 24))
         VStack(alignment: .leading, spacing: 16) {
             layout {
                 VStack(alignment: .leading, spacing: 8) {
@@ -59,7 +59,7 @@ private struct ChargeHero: View {
                 }
                 .layoutPriority(1)
                 VanImage()
-                    .frame(maxWidth: 260)
+                    .frame(maxWidth: 224)
                     .frame(maxWidth: .infinity, alignment: .trailing)
             }
             ChargeBar(

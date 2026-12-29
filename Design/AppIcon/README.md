@@ -38,7 +38,8 @@ The van and the windows each have a day and a night image, selected by `image-na
   in `make_icons.py` creates an icon or a colour (the body reflects the background, hence one render per colour)
 - `src/make_icons.py`: background gradients and Icon Composer settings
 
-Then run `./build.sh` (or `./build.sh 48` for a quick try). It only needs Xcode.
+Then run `./build.sh` (or `./build.sh 48` for a quick try). It only needs Xcode. `./build.sh images` only exports the pictures again,
+including those of the iOS app, from the icons that are there.
 
 The grille badge is a lightning bolt, not Renault's diamond, which is a trademark. The bolt is drawn for this project:
 Apple does not allow SF Symbols, or confusingly similar glyphs, in app icons.

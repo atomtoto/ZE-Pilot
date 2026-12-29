@@ -4,14 +4,15 @@ import SwiftUI
 /// The icon of the app, chosen by turning the van, and the color it shares with the whole app.
 struct AppIconView: View {
     private static let angles = AppIcon.Angle.allCases
-    private static let poses = angles.map(\.pose)
-    /// Of the van in 3D, which has the shape of an icon.
+    /// Of the large icon.
     private static let side = 280.0
+    /// Of the icons of iOS, as a part of their side.
+    private static let corner = 0.2575
 
     @Environment(AppModel.self) private var model
     @State private var angle = AppIcon.current.angle
     @State private var current = AppIcon.current
-    @State private var van = VanScene(AppIcon.current.angle.pose)
+    @State private var van = VanScene(AppIcon.current.angle)
     @State private var position = ScrollPosition(id: AppIcon.current.angle)
 
     /// The color changes at once in the app, the icon only with the button: iOS shows an alert each time.
@@ -23,7 +24,7 @@ struct AppIconView: View {
             VStack(spacing: 24) {
                 VanTile(icon: icon, van: van)
                     .overlay { pages }
-                    .clipShape(.rect(cornerRadius: Self.side * 0.225))
+                    .clipShape(.rect(cornerRadius: Self.side * Self.corner))
                     .aspectRatio(1, contentMode: .fit)
                     .frame(maxWidth: Self.side)
                     .accessibilityElement()
@@ -82,7 +83,7 @@ struct AppIconView: View {
         .onScrollGeometryChange(for: Double.self) { geometry in
             geometry.containerSize.width > 0 ? geometry.contentOffset.x / geometry.containerSize.width : 0
         } action: { _, page in
-            van.goal = VanPose.at(page, of: Self.poses)
+            van.turn(to: page)
             let index = min(max(Int(page.rounded()), 0), Self.angles.count - 1)
             if angle != Self.angles[index] { angle = Self.angles[index] }
         }
@@ -100,7 +101,7 @@ struct AppIconView: View {
     }
 }
 
-/// The van in 3D on the background of its icon, or the picture of the icon until the model is there.
+/// The picture of the icon, and the van in 3D while it turns from one icon to the next.
 private struct VanTile: View {
     let icon: AppIcon
     let van: VanScene
@@ -109,22 +110,40 @@ private struct VanTile: View {
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
     var body: some View {
-        let isDark = colorScheme == .dark
+        let isDark = colorScheme == .dark, isTurning = van.isTurning
+        let picture = AppIcon(angle: van.angle, accent: icon.accent)
         ZStack {
             AppIcon.background(icon.accent, isDark: isDark)
                 .animation(.default, value: icon.accent)
-            RealityView { content in
-                content.camera = .virtual
-                guard let root = await van.load() else { return }
-                content.add(root)
-                van.start(in: content)
-            } update: { _ in
-                van.jumps = reduceMotion
-                van.light(isDark: isDark, accent: icon.accent)
+            // Without motion, the pictures fade from one to the next.
+            if !reduceMotion { TurningVan(van: van, isDark: isDark, accent: icon.accent) }
+            // The van behind stays opaque: only the picture fades, and the background never flickers.
+            ZStack {
+                Image(picture.pictureName).resizable().id(picture).transition(.opacity)
             }
-            .opacity(van.isReady ? 1 : 0)
-            if !van.isReady { Image(icon.previewName).resizable() }
+            .animation(isTurning ? nil : .default, value: picture)
+            .opacity(isTurning ? 0 : 1)
+            .animation(isTurning ? .easeOut(duration: VanScene.timeToLeave) : .easeInOut(duration: 0.3), value: isTurning)
         }
+    }
+}
+
+/// On its own, so that the lights are set only when they change and not at the start of each turn.
+private struct TurningVan: View {
+    let van: VanScene
+    let isDark: Bool
+    let accent: Accent
+
+    var body: some View {
+        RealityView { content in
+            content.camera = .virtual
+            guard let root = await van.load(), !Task.isCancelled else { return }
+            content.add(root)
+            van.start(in: content)
+        } update: { _ in
+            van.light(isDark: isDark, accent: accent)
+        }
+        .onDisappear { van.end() }
     }
 }
 

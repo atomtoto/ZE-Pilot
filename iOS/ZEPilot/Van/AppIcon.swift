@@ -43,7 +43,10 @@ struct AppIcon: Hashable, Identifiable {
 
     var id: String { assetName }
     var assetName: String { "ZEPilot\(angle.rawValue)\(accent == .yellow ? "Jaune" : "")" }
+    /// Small, for a row of icons.
     var previewName: String { assetName + "Preview" }
+    /// The icon as iOS shows it, made by Icon Composer (`build.sh` of Design/AppIcon).
+    var pictureName: String { assetName + "Picture" }
     /// The name iOS wants: none for the main icon.
     var alternateName: String? { self == .main ? nil : assetName }
 

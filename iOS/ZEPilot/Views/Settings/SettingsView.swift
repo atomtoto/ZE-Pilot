@@ -45,7 +45,7 @@ struct SettingsView: View {
                         Text("Only while connected.")
                     }
                     .tint(.green)
-                    NavigationLink("App icon") { AppIconView() }
+                    NavigationLink { AppIconView() } label: { Label("App icon", systemImage: "app.grid") }
                 }
                 AboutSection()
             }

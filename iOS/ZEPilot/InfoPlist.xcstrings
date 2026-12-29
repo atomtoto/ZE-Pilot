@@ -1,18 +1,62 @@
 {
   "sourceLanguage" : "en",
   "strings" : {
+    "CFBundleDisplayName" : {
+      "comment" : "Bundle display name",
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "ZE Pilot"
+          }
+        }
+      }
+    },
+    "CFBundleName" : {
+      "comment" : "Bundle name",
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "ZEPilot"
+          }
+        }
+      }
+    },
     "NSBluetoothAlwaysUsageDescription" : {
       "extractionState" : "manual",
       "localizations" : {
-        "en" : { "stringUnit" : { "state" : "translated", "value" : "ZE Pilot uses Bluetooth to talk to the OBD2 adapter plugged into your van." } },
-        "fr" : { "stringUnit" : { "state" : "translated", "value" : "ZE Pilot utilise le Bluetooth pour dialoguer avec l’adaptateur OBD2 branché sur votre van." } }
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ZE Pilot uses Bluetooth to talk to the OBD2 adapter plugged into your van."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ZE Pilot utilise le Bluetooth pour dialoguer avec l’adaptateur OBD2 branché sur votre van."
+          }
+        }
       }
     },
     "NSLocalNetworkUsageDescription" : {
       "extractionState" : "manual",
       "localizations" : {
-        "en" : { "stringUnit" : { "state" : "translated", "value" : "ZE Pilot uses the local network to talk to a Wi-Fi OBD2 adapter." } },
-        "fr" : { "stringUnit" : { "state" : "translated", "value" : "ZE Pilot utilise le réseau local pour dialoguer avec un adaptateur OBD2 Wi-Fi." } }
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ZE Pilot uses the local network to talk to a Wi-Fi OBD2 adapter."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ZE Pilot utilise le réseau local pour dialoguer avec un adaptateur OBD2 Wi-Fi."
+          }
+        }
       }
     }
   },

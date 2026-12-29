@@ -10,6 +10,7 @@ iOS and Android apps, and the protocol, to talk to a Renault Kangoo Z.E. over CA
 - **Status.** No app or protocol code yet, only the app icons. Add the build and test commands to this file along with the code they apply to.
 - **Vehicle safety.** This talks to a real car. Stay read-only: do not send anything that writes to an ECU, clears fault codes or actuates something unless the owner explicitly asks for it.
 - **No invented data.** Every CAN ID, PID, request, scaling factor and unit needs a source: a capture from the car or a cited reference. Mark what has not been verified on the car, and ask the owner about anything unknown.
+- **iOS and Android parity.** Every feature, screen, setting and command must exist in both apps, each built the native way for its platform. One that exists on a single platform is a gap to close, not a platform limitation. If a platform genuinely cannot do it, say so explicitly and ask the owner before leaving it out.
 - **Trademark.** Do not use Renault's diamond logo. The icon's grille badge is a lightning bolt instead.
 
 # Icons

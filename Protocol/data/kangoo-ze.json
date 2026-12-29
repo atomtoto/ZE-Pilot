@@ -1,0 +1,2059 @@
+{
+  "schema": 1,
+  "vehicle": {"name": "Renault Kangoo Z.E.", "platform": "X61"},
+  "variants": [
+    {"id": "ze33", "name": "Kangoo Z.E. 33", "years": "2017–2021", "usableEnergy": 33, "cells": 96, "sources": ["wiki36", "zevariants"]},
+    {"id": "ze22", "name": "Kangoo Z.E. 22", "years": "2011–2017", "usableEnergy": 22, "cells": 96, "sources": ["kzs", "zevariants"]}
+  ],
+  "sources": [
+    {
+      "id": "kzs",
+      "title": "KangooZESpy, signals checked on a phase 1 Kangoo Z.E. 22 kWh",
+      "url": "https://github.com/TheSmartGerman/KangooZESpy",
+      "revision": "5dc469e6",
+      "use": "Requests, positions and scales compared with the dashboard and logged drives"
+    },
+    {
+      "id": "wican",
+      "title": "WiCAN firmware, Kangoo Z.E. profile and its discussion 112",
+      "url": "https://github.com/meatpiHQ/wican-fw",
+      "revision": "b763ea40a78af81daf2e0aa42970b07798848a7d",
+      "use": "Motor controller values answered by a 2013 van and by a 2020/2021 Z.E. 33"
+    },
+    {
+      "id": "ze33log",
+      "title": "wican-kangoo-ze33, test log of a Kangoo Z.E. 33",
+      "url": "https://github.com/alexseuf/wican-kangoo-ze33",
+      "revision": "ec2f2df56bf5dd3caff4554c78a2ad65298c6605",
+      "use": "State of charge compared with the dashboard, cell voltages compared with the pack voltage"
+    },
+    {
+      "id": "pack36",
+      "title": "Frames captured from a Kangoo 36 kWh LG battery pack",
+      "url": "https://github.com/jamiejones85/Kangoo36_canDecode",
+      "revision": "c74e62982d4bd95ec2c7018fce40ffd9e9b1bfd6",
+      "use": "Battery computer replies of the LG layout, captured on a bench"
+    },
+    {
+      "id": "ovms",
+      "title": "Open Vehicle Monitoring System, Renault Zoe/Kangoo module",
+      "url": "https://github.com/openvehicles/Open-Vehicle-Monitoring-System-3",
+      "revision": "8dc045e0f8a9f8b271ab86b12587a545f30c56cb",
+      "use": "Scales, sign of the battery current, broadcast frames"
+    },
+    {
+      "id": "ecu",
+      "title": "Renault computer definitions for the X61, as indexed by ecudocs.com",
+      "url": "https://github.com/laravelcompany/ecudocs.com",
+      "revision": "79f41aa31b3e9b9385be0b60e7de05fe683794fb",
+      "use": "Identifiers, positions, scales and fault requests of the computers fitted to the X61"
+    },
+    {
+      "id": "wiki36",
+      "title": "openinverter.org wiki, Renault Kangoo 36",
+      "url": "https://openinverter.org/wiki/Renault_Kangoo_36",
+      "revision": "read 2026-12-29",
+      "use": "Construction of the 33 kWh battery"
+    },
+    {
+      "id": "zevariants",
+      "title": "KangooZESpy, model variants",
+      "url": "https://github.com/TheSmartGerman/KangooZESpy/blob/main/docs/variants.md",
+      "revision": "5dc469e6",
+      "use": "Differences between the 22 and 33 kWh vans"
+    }
+  ],
+  "policy": {"readServices": ["19", "17", "21", "22"]},
+  "ecus": [
+    {
+      "id": "evc",
+      "name": {"en": "Motor controller", "fr": "Calculateur moteur"},
+      "tx": "7E4",
+      "rx": "7EC",
+      "identification": true,
+      "faults": {
+        "send": "1902AF",
+        "format": "uds",
+        "details": [
+          {"record": "87", "kind": "firstSeenAt", "length": 3},
+          {"record": "85", "kind": "lastSeenAt", "length": 3},
+          {"record": "86", "kind": "distancePresent", "length": 3},
+          {"record": "82", "kind": "occurrences", "length": 1}
+        ],
+        "clear": "14FFFFFF"
+      }
+    },
+    {
+      "id": "lbc",
+      "name": {"en": "Battery computer", "fr": "Calculateur de batterie"},
+      "tx": "79B",
+      "rx": "7BB",
+      "identification": true,
+      "faults": {
+        "send": "19020F",
+        "format": "uds",
+        "details": [{"record": "80", "kind": "distance", "length": 3}, {"record": "82", "kind": "occurrences", "length": 1}],
+        "clear": "14FFFFFF"
+      },
+      "layouts": [
+        {
+          "id": "lbc.lg22",
+          "name": {"en": "LG battery, 22 kWh", "fr": "Batterie LG, 22 kWh"},
+          "probes": [{"send": "2180", "minimumLength": 9, "offset": 5, "ascii": "EAE0"}]
+        },
+        {
+          "id": "lbc.lg",
+          "name": {"en": "LG battery", "fr": "Batterie LG"},
+          "probes": [{"send": "2180", "minimumLength": 9, "offset": 6, "ascii": "AE0"}, {"send": "2104", "minimumLength": 60}]
+        },
+        {
+          "id": "lbc.aesc",
+          "name": {"en": "AESC battery", "fr": "Batterie AESC"},
+          "probes": [{"send": "2180", "minimumLength": 9, "offset": 6, "ascii": "B50"}, {"send": "2104", "minimumLength": 14, "maximumLength": 40}]
+        }
+      ]
+    },
+    {
+      "id": "lbc2",
+      "name": {"en": "Second battery computer", "fr": "Second calculateur de batterie"},
+      "tx": "796",
+      "rx": "7B6",
+      "identification": true,
+      "faults": {"send": "19020F", "format": "uds", "clear": "14FFFFFF"}
+    },
+    {
+      "id": "bcb",
+      "name": {"en": "Charger", "fr": "Chargeur"},
+      "tx": "792",
+      "rx": "793",
+      "identification": true,
+      "faults": {
+        "send": "1902FF",
+        "format": "uds",
+        "details": [{"record": "80", "kind": "distance", "length": 3}, {"record": "82", "kind": "occurrences", "length": 1}],
+        "clear": "14FFFFFF"
+      },
+      "layouts": [
+        {"id": "bcb.7kw", "name": {"en": "7 kW charger", "fr": "Chargeur 7 kW"}, "probes": [{"send": "223026", "minimumLength": 2}]},
+        {
+          "id": "bcb.jb2",
+          "name": {"en": "Junction box charger", "fr": "Chargeur boîtier de jonction"},
+          "probes": [{"send": "225063", "minimumLength": 1}],
+          "faults": {
+            "send": "1902AF",
+            "format": "uds",
+            "details": [
+              {"record": "87", "kind": "firstSeenAt", "length": 3},
+              {"record": "85", "kind": "lastSeenAt", "length": 3},
+              {"record": "86", "kind": "distancePresent", "length": 3},
+              {"record": "82", "kind": "occurrences", "length": 1}
+            ],
+            "clear": "14FFFFFF"
+          }
+        },
+        {"id": "bcb.gen1", "name": {"en": "3.7 kW charger", "fr": "Chargeur 3,7 kW"}, "probes": [{"send": "223105", "minimumLength": 1}]}
+      ]
+    },
+    {
+      "id": "vccu",
+      "name": {"en": "Charge controller", "fr": "Contrôleur de charge"},
+      "tx": "719",
+      "rx": "739",
+      "identification": true,
+      "faults": {
+        "send": "1902AF",
+        "format": "uds",
+        "details": [{"record": "80", "kind": "distance", "length": 3}, {"record": "82", "kind": "occurrences", "length": 1}],
+        "clear": "14FFFFFF"
+      }
+    },
+    {
+      "id": "peb",
+      "name": {"en": "Inverter and 12 V converter", "fr": "Onduleur et convertisseur 12 V"},
+      "tx": "75A",
+      "rx": "77E",
+      "identification": true,
+      "faults": {
+        "send": "1902FF",
+        "format": "uds",
+        "details": [{"record": "80", "kind": "distance", "length": 3}, {"record": "82", "kind": "occurrences", "length": 1}],
+        "clear": "14FFFFFF"
+      },
+      "layouts": [
+        {
+          "id": "peb.inv",
+          "name": {"en": "Second-generation inverter", "fr": "Onduleur de deuxième génération"},
+          "probes": [{"send": "22700F", "minimumLength": 3}],
+          "faults": {
+            "send": "1902AF",
+            "format": "uds",
+            "details": [
+              {"record": "87", "kind": "firstSeenAt", "length": 3},
+              {"record": "85", "kind": "lastSeenAt", "length": 3},
+              {"record": "86", "kind": "distancePresent", "length": 3},
+              {"record": "82", "kind": "occurrences", "length": 1}
+            ],
+            "clear": "14FFFFFF"
+          }
+        },
+        {"id": "peb.gen1", "name": {"en": "First-generation inverter", "fr": "Onduleur de première génération"}, "probes": [{"send": "22302C", "minimumLength": 2}]}
+      ]
+    },
+    {
+      "id": "cluster",
+      "name": {"en": "Dashboard", "fr": "Tableau de bord"},
+      "tx": "743",
+      "rx": "763",
+      "identification": true,
+      "faults": {"send": "1902FF", "format": "uds", "clear": "14FFFFFF"}
+    },
+    {
+      "id": "bcm",
+      "name": {"en": "Body computer", "fr": "Unité centrale habitacle"},
+      "tx": "745",
+      "rx": "765",
+      "identification": true,
+      "faults": {"send": "1902FF", "format": "uds", "clear": "14FFFFFF"}
+    },
+    {
+      "id": "usm",
+      "name": {"en": "Fuse and relay unit", "fr": "Boîtier fusibles et relais"},
+      "tx": "74D",
+      "rx": "76D",
+      "identification": false,
+      "faults": {"send": "1902FF", "format": "uds", "clear": "14FFFFFF"}
+    },
+    {
+      "id": "hvac",
+      "name": {"en": "Heating and air conditioning", "fr": "Chauffage et climatisation"},
+      "tx": "744",
+      "rx": "764",
+      "identification": true,
+      "faults": {"send": "1902FF", "format": "uds", "clear": "14FFFFFF"}
+    },
+    {
+      "id": "telematics",
+      "name": {"en": "Connectivity unit", "fr": "Boîtier télématique"},
+      "tx": "7CA",
+      "rx": "7DA",
+      "identification": true,
+      "faults": {"send": "1902FF", "format": "uds", "clear": "14FFFFFF"}
+    },
+    {
+      "id": "tpms",
+      "name": {"en": "Tyre pressure monitoring", "fr": "Surveillance de la pression des pneus"},
+      "tx": "758",
+      "rx": "778",
+      "identification": true,
+      "faults": {"send": "1902FF", "format": "uds", "clear": "14FFFFFF"}
+    },
+    {
+      "id": "abs",
+      "name": {"en": "Brakes and stability", "fr": "Freinage et stabilité"},
+      "tx": "740",
+      "rx": "760",
+      "identification": false,
+      "faults": {"send": "1902FF", "format": "uds", "fallback": {"send": "17FF00", "format": "kwp"}}
+    },
+    {
+      "id": "eps",
+      "name": {"en": "Power steering", "fr": "Direction assistée"},
+      "tx": "742",
+      "rx": "762",
+      "identification": false,
+      "faults": {"send": "17FF00", "format": "kwp"}
+    },
+    {"id": "airbag", "name": {"en": "Airbags", "fr": "Airbags"}, "tx": "752", "rx": "772", "identification": false, "faults": {"send": "17FF00", "format": "kwp"}}
+  ],
+  "requests": [
+    {
+      "id": "evc.222002",
+      "ecu": "evc",
+      "send": "222002",
+      "minimumLength": 2,
+      "period": 5,
+      "demand": "always",
+      "signals": [
+        {"id": "battery.soc", "name": {"en": "State of charge", "fr": "État de charge"}, "category": "battery", "unit": "%", "decimals": 1, "offset": 0, "length": 2, "scale": 0.02, "invalidRaw": [0], "min": 0, "max": 100, "evidence": {"ze22": "seen", "ze33": "confirmed"}, "sources": ["ze33log", "wican", "ecu"]}
+      ]
+    },
+    {
+      "id": "evc.223206",
+      "ecu": "evc",
+      "send": "223206",
+      "minimumLength": 1,
+      "period": 60,
+      "demand": "visible",
+      "signals": [
+        {"id": "battery.soh", "name": {"en": "Battery health", "fr": "Santé de la batterie"}, "category": "battery", "unit": "%", "offset": 0, "length": 1, "invalidRaw": [0, 126, 127, 255], "min": 1, "max": 120, "evidence": {"ze22": "seen", "ze33": "seen"}, "sources": ["wican", "ecu"], "help": {"en": "Share of the original capacity that the van still counts on.", "fr": "Part de la capacité d’origine que le van considère encore disponible."}}
+      ]
+    },
+    {
+      "id": "evc.223203",
+      "ecu": "evc",
+      "send": "223203",
+      "minimumLength": 2,
+      "period": 2,
+      "demand": "always",
+      "signals": [
+        {"id": "battery.voltage", "name": {"en": "Battery voltage", "fr": "Tension de la batterie"}, "category": "battery", "unit": "V", "decimals": 1, "offset": 0, "length": 2, "scale": 0.5, "invalidRaw": [0], "min": 100, "max": 500, "evidence": {"ze22": "seen", "ze33": "confirmed"}, "sources": ["ze33log", "ovms", "ecu"]}
+      ]
+    },
+    {
+      "id": "evc.223204",
+      "ecu": "evc",
+      "send": "223204",
+      "minimumLength": 2,
+      "period": 1,
+      "demand": "always",
+      "signals": [
+        {"id": "battery.current", "name": {"en": "Battery current", "fr": "Courant de la batterie"}, "category": "battery", "unit": "A", "decimals": 1, "offset": 0, "length": 2, "scale": 0.25, "add": -8192, "min": -500, "max": 500, "evidence": {"ze22": "seen", "ze33": "seen"}, "sources": ["wican", "ovms", "ecu"], "note": {"en": "Positive while charging or braking, according to OVMS.", "fr": "Positif en charge ou au freinage, d’après OVMS."}}
+      ]
+    },
+    {
+      "id": "evc.22320C",
+      "ecu": "evc",
+      "send": "22320C",
+      "minimumLength": 2,
+      "period": 15,
+      "demand": "always",
+      "signals": [
+        {"id": "battery.energy", "name": {"en": "Available energy", "fr": "Énergie disponible"}, "category": "battery", "unit": "kWh", "decimals": 1, "offset": 0, "length": 2, "scale": 0.005, "invalidRaw": [0, 65535], "min": 0, "max": 60, "evidence": {"ze22": "seen", "ze33": "seen"}, "sources": ["wican", "ecu"]}
+      ]
+    },
+    {
+      "id": "evc.222001",
+      "ecu": "evc",
+      "send": "222001",
+      "minimumLength": 1,
+      "period": 30,
+      "demand": "always",
+      "signals": [
+        {"id": "battery.temperature", "name": {"en": "Battery temperature", "fr": "Température de la batterie"}, "category": "battery", "unit": "°C", "offset": 0, "length": 1, "add": -40, "invalidRaw": [0, 255], "min": -39, "max": 90, "evidence": {"ze22": "seen", "ze33": "confirmed"}, "sources": ["ze33log", "wican", "ecu"]}
+      ]
+    },
+    {
+      "id": "evc.2233F2",
+      "ecu": "evc",
+      "send": "2233F2",
+      "minimumLength": 1,
+      "period": 30,
+      "demand": "visible",
+      "signals": [
+        {"id": "battery.temperatureMax", "name": {"en": "Warmest battery point", "fr": "Point le plus chaud de la batterie"}, "category": "battery", "unit": "°C", "offset": 0, "length": 1, "add": -40, "invalidRaw": [0, 255], "min": -39, "max": 90, "evidence": {"ze22": "published", "ze33": "published"}, "sources": ["ecu"]}
+      ]
+    },
+    {
+      "id": "evc.22320A",
+      "ecu": "evc",
+      "send": "22320A",
+      "minimumLength": 1,
+      "period": 10,
+      "demand": "visible",
+      "signals": [
+        {"id": "battery.dischargeLimit", "name": {"en": "Power the battery can give", "fr": "Puissance que la batterie peut fournir"}, "category": "battery", "unit": "kW", "decimals": 1, "offset": 0, "length": 1, "scale": 0.5, "invalidRaw": [255], "min": 0, "max": 127, "evidence": {"ze22": "published", "ze33": "published"}, "sources": ["ecu"]}
+      ]
+    },
+    {
+      "id": "evc.22320B",
+      "ecu": "evc",
+      "send": "22320B",
+      "minimumLength": 1,
+      "period": 10,
+      "demand": "visible",
+      "signals": [
+        {"id": "battery.chargeLimit", "name": {"en": "Power the battery can take", "fr": "Puissance que la batterie peut absorber"}, "category": "battery", "unit": "kW", "decimals": 1, "offset": 0, "length": 1, "scale": 0.5, "invalidRaw": [255], "min": 0, "max": 127, "evidence": {"ze22": "published", "ze33": "published"}, "sources": ["ecu"]}
+      ]
+    },
+    {
+      "id": "evc.2233DC",
+      "ecu": "evc",
+      "send": "2233DC",
+      "minimumLength": 3,
+      "period": 60,
+      "demand": "visible",
+      "signals": [
+        {"id": "battery.consumedTotal", "name": {"en": "Energy used since new", "fr": "Énergie consommée depuis l’origine"}, "category": "battery", "unit": "kWh", "offset": 0, "length": 3, "scale": 0.001, "invalidRaw": [16777215], "min": 0, "max": 16777, "evidence": {"ze22": "seen", "ze33": "published"}, "sources": ["kzs", "ecu"], "note": {"en": "The van’s counter stops at 9,999 kWh.", "fr": "Le compteur du van s’arrête à 9 999 kWh."}}
+      ]
+    },
+    {
+      "id": "evc.22330C",
+      "ecu": "evc",
+      "send": "22330C",
+      "minimumLength": 1,
+      "period": 30,
+      "demand": "visible",
+      "signals": [
+        {"id": "battery.insulation", "name": {"en": "High-voltage insulation", "fr": "Isolement haute tension"}, "category": "battery", "kind": "state", "offset": 0, "length": 1, "bitOffset": 6, "bitLength": 2, "states": {"0": {"en": "No fault", "fr": "Aucun défaut"}, "1": {"en": "Level 1 fault", "fr": "Défaut niveau 1"}, "2": {"en": "Level 2 fault", "fr": "Défaut niveau 2"}, "3": {"en": "Not measured", "fr": "Non mesuré"}}, "evidence": {"ze22": "seen", "ze33": "published"}, "sources": ["kzs", "ecu"]}
+      ]
+    },
+    {
+      "id": "evc.2233EE",
+      "ecu": "evc",
+      "send": "2233EE",
+      "minimumLength": 2,
+      "period": 30,
+      "demand": "visible",
+      "signals": [
+        {"id": "battery.insulationResistance", "name": {"en": "Insulation resistance", "fr": "Résistance d’isolement"}, "category": "battery", "unit": "kΩ", "offset": 0, "length": 2, "scale": 0.1, "invalidRaw": [0, 65535], "min": 0, "max": 6553, "evidence": {"ze22": "seen", "ze33": "published"}, "sources": ["kzs", "ecu"]}
+      ]
+    },
+    {
+      "id": "evc.223308",
+      "ecu": "evc",
+      "send": "223308",
+      "minimumLength": 1,
+      "period": 10,
+      "demand": "visible",
+      "signals": [
+        {"id": "battery.contactors", "name": {"en": "Battery contactors", "fr": "Contacteurs de la batterie"}, "category": "battery", "kind": "state", "offset": 0, "length": 1, "bitOffset": 6, "bitLength": 2, "states": {"0": {"en": "Open", "fr": "Ouverts"}, "1": {"en": "Closing", "fr": "En fermeture"}, "2": {"en": "Closed", "fr": "Fermés"}}, "evidence": {"ze22": "published", "ze33": "published"}, "sources": ["ecu"]}
+      ]
+    },
+    {
+      "id": "evc.222003",
+      "ecu": "evc",
+      "send": "222003",
+      "minimumLength": 2,
+      "period": 1,
+      "demand": "always",
+      "signals": [
+        {"id": "vehicle.speed", "name": {"en": "Speed", "fr": "Vitesse"}, "category": "driving", "unit": "km/h", "offset": 0, "length": 2, "scale": 0.01, "invalidRaw": [65535], "min": 0, "max": 200, "evidence": {"ze22": "published", "ze33": "published"}, "sources": ["ecu"]}
+      ]
+    },
+    {
+      "id": "evc.22200E",
+      "ecu": "evc",
+      "send": "22200E",
+      "minimumLength": 1,
+      "period": 3,
+      "demand": "always",
+      "signals": [
+        {"id": "vehicle.key", "name": {"en": "Ignition", "fr": "Contact"}, "category": "driving", "kind": "state", "offset": 0, "length": 1, "bitOffset": 7, "bitLength": 1, "states": {"0": {"en": "Off", "fr": "Arrêt"}, "1": {"en": "On", "fr": "Marche"}}, "evidence": {"ze22": "confirmed", "ze33": "published"}, "sources": ["kzs", "ecu"]}
+      ]
+    },
+    {
+      "id": "evc.222238",
+      "ecu": "evc",
+      "send": "222238",
+      "minimumLength": 1,
+      "period": 3,
+      "demand": "visible",
+      "signals": [
+        {"id": "vehicle.gear", "name": {"en": "Gear lever", "fr": "Levier de vitesse"}, "category": "driving", "kind": "state", "offset": 0, "length": 1, "bitOffset": 5, "bitLength": 3, "states": {"0": {"en": "Between two positions", "fr": "Entre deux positions"}, "1": {"en": "P", "fr": "P"}, "2": {"en": "R", "fr": "R"}, "3": {"en": "N", "fr": "N"}, "4": {"en": "D", "fr": "D"}}, "evidence": {"ze22": "published", "ze33": "published"}, "sources": ["ecu"]}
+      ]
+    },
+    {
+      "id": "evc.22202E",
+      "ecu": "evc",
+      "send": "22202E",
+      "minimumLength": 2,
+      "period": 1,
+      "demand": "visible",
+      "signals": [
+        {"id": "vehicle.accelerator", "name": {"en": "Accelerator", "fr": "Accélérateur"}, "category": "driving", "unit": "%", "offset": 0, "length": 2, "scale": 0.1, "min": 0, "max": 100, "evidence": {"ze22": "confirmed", "ze33": "published"}, "sources": ["kzs", "ecu"]}
+      ]
+    },
+    {
+      "id": "evc.22200F",
+      "ecu": "evc",
+      "send": "22200F",
+      "minimumLength": 1,
+      "period": 1,
+      "demand": "visible",
+      "signals": [
+        {"id": "vehicle.brake", "name": {"en": "Brake pedal", "fr": "Pédale de frein"}, "category": "driving", "kind": "state", "offset": 0, "length": 1, "bitOffset": 4, "bitLength": 4, "states": {"1": {"en": "Released", "fr": "Relâchée"}, "2": {"en": "Pressed", "fr": "Enfoncée"}, "4": {"en": "Pressed", "fr": "Enfoncée"}}, "evidence": {"ze22": "confirmed", "ze33": "published"}, "sources": ["kzs", "ecu"]}
+      ]
+    },
+    {
+      "id": "evc.22222B",
+      "ecu": "evc",
+      "send": "22222B",
+      "minimumLength": 1,
+      "period": 5,
+      "demand": "visible",
+      "signals": [
+        {"id": "vehicle.parkingBrake", "name": {"en": "Parking brake", "fr": "Frein de stationnement"}, "category": "driving", "kind": "state", "offset": 0, "length": 1, "bitOffset": 7, "bitLength": 1, "states": {"0": {"en": "Released", "fr": "Desserré"}, "1": {"en": "Applied", "fr": "Serré"}}, "evidence": {"ze22": "seen", "ze33": "published"}, "sources": ["kzs", "ecu"]}
+      ]
+    },
+    {
+      "id": "evc.223452",
+      "ecu": "evc",
+      "send": "223452",
+      "minimumLength": 1,
+      "period": 10,
+      "demand": "visible",
+      "signals": [
+        {"id": "vehicle.ecoMode", "name": {"en": "Eco mode", "fr": "Mode Éco"}, "category": "driving", "kind": "state", "offset": 0, "length": 1, "bitOffset": 7, "bitLength": 1, "states": {"0": {"en": "Off", "fr": "Arrêt"}, "1": {"en": "On", "fr": "Marche"}}, "evidence": {"ze22": "confirmed", "ze33": "published"}, "sources": ["kzs", "ecu"]}
+      ]
+    },
+    {
+      "id": "evc.22204C",
+      "ecu": "evc",
+      "send": "22204C",
+      "minimumLength": 1,
+      "period": 3,
+      "demand": "visible",
+      "signals": [
+        {"id": "vehicle.cruise", "name": {"en": "Cruise control and limiter", "fr": "Régulateur et limiteur"}, "category": "driving", "kind": "state", "offset": 0, "length": 1, "bitOffset": 5, "bitLength": 3, "states": {"0": {"en": "Off", "fr": "Arrêt"}, "1": {"en": "Limiter active", "fr": "Limiteur actif"}, "2": {"en": "Limiter waiting", "fr": "Limiteur en attente"}, "3": {"en": "Limiter fault", "fr": "Défaut du limiteur"}, "4": {"en": "Cruise control active", "fr": "Régulateur actif"}, "5": {"en": "Cruise control waiting", "fr": "Régulateur en attente"}, "6": {"en": "Cruise control fault", "fr": "Défaut du régulateur"}, "7": {"en": "Not fitted", "fr": "Non équipé"}}, "evidence": {"ze22": "confirmed", "ze33": "published"}, "sources": ["kzs", "ecu"]}
+      ]
+    },
+    {
+      "id": "evc.222035",
+      "ecu": "evc",
+      "send": "222035",
+      "minimumLength": 1,
+      "period": 3,
+      "demand": "visible",
+      "signals": [
+        {"id": "vehicle.cruiseSpeed", "name": {"en": "Set speed", "fr": "Vitesse réglée"}, "category": "driving", "unit": "km/h", "offset": 0, "length": 1, "invalidRaw": [255], "min": 0, "max": 200, "evidence": {"ze22": "confirmed", "ze33": "published"}, "sources": ["kzs", "ecu"]}
+      ]
+    },
+    {
+      "id": "evc.22332C",
+      "ecu": "evc",
+      "send": "22332C",
+      "minimumLength": 1,
+      "period": 10,
+      "demand": "visible",
+      "signals": [
+        {"id": "vehicle.startRefusal", "name": {"en": "Why the van will not start", "fr": "Raison du refus de démarrage"}, "category": "driving", "kind": "state", "offset": 0, "length": 1, "bitOffset": 5, "bitLength": 3, "states": {"0": {"en": "No refusal", "fr": "Aucun refus"}, "1": {"en": "Charging cable plugged in", "fr": "Câble de charge branché"}, "2": {"en": "Steering column locked", "fr": "Colonne de direction verrouillée"}, "3": {"en": "Lever not in N", "fr": "Levier pas sur N"}, "4": {"en": "Lever not in P", "fr": "Levier pas sur P"}, "5": {"en": "Battery locked", "fr": "Batterie verrouillée"}, "6": {"en": "Motor fault", "fr": "Défaut du moteur"}}, "evidence": {"ze22": "confirmed", "ze33": "published"}, "sources": ["kzs", "ecu"]}
+      ]
+    },
+    {
+      "id": "evc.223451",
+      "ecu": "evc",
+      "send": "223451",
+      "minimumLength": 2,
+      "period": 15,
+      "demand": "always",
+      "signals": [
+        {"id": "vehicle.range", "name": {"en": "Range", "fr": "Autonomie"}, "category": "driving", "unit": "km", "offset": 0, "length": 2, "invalidRaw": [1023, 65535], "min": 0, "max": 600, "evidence": {"ze22": "confirmed", "ze33": "seen"}, "sources": ["kzs", "wican", "ecu"]}
+      ]
+    },
+    {
+      "id": "evc.223456",
+      "ecu": "evc",
+      "send": "223456",
+      "minimumLength": 2,
+      "period": 30,
+      "demand": "visible",
+      "signals": [
+        {"id": "vehicle.rangeEco", "name": {"en": "Range with economical driving", "fr": "Autonomie en conduite économique"}, "category": "driving", "unit": "km", "offset": 0, "length": 2, "invalidRaw": [1023, 65535], "min": 0, "max": 600, "evidence": {"ze22": "published", "ze33": "published"}, "sources": ["ecu"]}
+      ]
+    },
+    {
+      "id": "evc.223458",
+      "ecu": "evc",
+      "send": "223458",
+      "minimumLength": 2,
+      "period": 30,
+      "demand": "visible",
+      "signals": [
+        {"id": "vehicle.rangeMin", "name": {"en": "Lowest expected range", "fr": "Autonomie minimale estimée"}, "category": "driving", "unit": "km", "offset": 0, "length": 2, "invalidRaw": [1023, 65535], "min": 0, "max": 600, "evidence": {"ze22": "published", "ze33": "published"}, "sources": ["ecu"]}
+      ]
+    },
+    {
+      "id": "evc.223459",
+      "ecu": "evc",
+      "send": "223459",
+      "minimumLength": 2,
+      "period": 30,
+      "demand": "visible",
+      "signals": [
+        {"id": "vehicle.meanConsumption", "name": {"en": "Consumption used for the range", "fr": "Consommation servant au calcul d’autonomie"}, "category": "driving", "unit": "kWh/100 km", "decimals": 1, "offset": 0, "length": 2, "scale": 0.001953125, "invalidRaw": [0, 65535], "min": 0, "max": 100, "evidence": {"ze22": "seen", "ze33": "published"}, "sources": ["kzs", "ecu"]}
+      ]
+    },
+    {
+      "id": "evc.2233DD",
+      "ecu": "evc",
+      "send": "2233DD",
+      "minimumLength": 3,
+      "period": 30,
+      "demand": "visible",
+      "signals": [
+        {"id": "trip.energy", "name": {"en": "Trip energy", "fr": "Énergie du trajet"}, "category": "driving", "unit": "kWh", "decimals": 1, "offset": 0, "length": 3, "scale": 0.001, "invalidRaw": [16777215], "min": 0, "max": 16777, "evidence": {"ze22": "seen", "ze33": "published"}, "sources": ["kzs", "ecu"], "note": {"en": "Since the trip computer was last reset.", "fr": "Depuis la dernière remise à zéro de l’ordinateur de bord."}}
+      ]
+    },
+    {
+      "id": "evc.2233DE",
+      "ecu": "evc",
+      "send": "2233DE",
+      "minimumLength": 4,
+      "period": 30,
+      "demand": "visible",
+      "signals": [
+        {"id": "trip.distance", "name": {"en": "Trip distance", "fr": "Distance du trajet"}, "category": "driving", "unit": "km", "decimals": 1, "offset": 0, "length": 4, "signed": true, "scale": 0.0001, "min": 0, "max": 100000, "evidence": {"ze22": "seen", "ze33": "published"}, "sources": ["kzs", "ecu"], "note": {"en": "Since the trip computer was last reset.", "fr": "Depuis la dernière remise à zéro de l’ordinateur de bord."}}
+      ]
+    },
+    {
+      "id": "evc.222006",
+      "ecu": "evc",
+      "send": "222006",
+      "minimumLength": 3,
+      "period": 60,
+      "demand": "always",
+      "signals": [
+        {"id": "evc.odometer", "name": {"en": "Motor controller distance counter", "fr": "Compteur du calculateur moteur"}, "category": "driving", "unit": "km", "offset": 0, "length": 3, "invalidRaw": [16777215], "min": 0, "max": 2000000, "evidence": {"ze22": "confirmed", "ze33": "confirmed"}, "sources": ["kzs", "wican", "ecu"], "note": {"en": "Can differ from the dashboard by some tens of kilometres.", "fr": "Peut différer du tableau de bord de quelques dizaines de kilomètres."}}
+      ]
+    },
+    {
+      "id": "evc.222242",
+      "ecu": "evc",
+      "send": "222242",
+      "minimumLength": 2,
+      "period": 1,
+      "demand": "visible",
+      "signals": [
+        {"id": "motor.speed", "name": {"en": "Motor speed", "fr": "Régime du moteur"}, "category": "motor", "unit": "rpm", "offset": 0, "length": 2, "add": -32768, "min": -14000, "max": 14000, "evidence": {"ze22": "published", "ze33": "published"}, "sources": ["ecu"]}
+      ]
+    },
+    {
+      "id": "evc.2233F6",
+      "ecu": "evc",
+      "send": "2233F6",
+      "minimumLength": 1,
+      "period": 15,
+      "demand": "visible",
+      "signals": [
+        {"id": "motor.inverterTemperature", "name": {"en": "Inverter temperature", "fr": "Température de l’onduleur"}, "category": "motor", "unit": "°C", "offset": 0, "length": 1, "add": -40, "invalidRaw": [0, 255], "min": -39, "max": 150, "evidence": {"ze22": "seen", "ze33": "published"}, "sources": ["ovms", "ecu"]}
+      ]
+    },
+    {
+      "id": "evc.2233F5",
+      "ecu": "evc",
+      "send": "2233F5",
+      "minimumLength": 1,
+      "period": 15,
+      "demand": "visible",
+      "signals": [
+        {"id": "motor.converterCoolant", "name": {"en": "12 V converter coolant", "fr": "Refroidissement du convertisseur 12 V"}, "category": "motor", "unit": "°C", "offset": 0, "length": 1, "add": -40, "invalidRaw": [0, 255], "min": -39, "max": 150, "evidence": {"ze22": "published", "ze33": "published"}, "sources": ["ecu"]}
+      ]
+    },
+    {
+      "id": "evc.2233B6",
+      "ecu": "evc",
+      "send": "2233B6",
+      "minimumLength": 1,
+      "period": 3,
+      "demand": "always",
+      "signals": [
+        {"id": "charge.mode", "name": {"en": "Charging", "fr": "Charge"}, "category": "charging", "kind": "state", "offset": 0, "length": 1, "bitOffset": 6, "bitLength": 2, "states": {"0": {"en": "Not charging", "fr": "Pas en charge"}, "1": {"en": "Charging", "fr": "En charge"}, "2": {"en": "Connected, no current", "fr": "Branché, sans courant"}, "3": {"en": "Rapid charging", "fr": "Charge rapide"}}, "evidence": {"ze22": "published", "ze33": "published"}, "sources": ["ecu"]}
+      ]
+    },
+    {
+      "id": "evc.2233EA",
+      "ecu": "evc",
+      "send": "2233EA",
+      "minimumLength": 1,
+      "period": 5,
+      "demand": "always",
+      "signals": [
+        {"id": "charge.plug", "name": {"en": "Charging cable", "fr": "Câble de charge"}, "category": "charging", "kind": "state", "offset": 0, "length": 1, "bitOffset": 5, "bitLength": 3, "states": {"0": {"en": "Not plugged in", "fr": "Non branché"}, "2": {"en": "Plugged in", "fr": "Branché"}, "4": {"en": "Plugged in, button pressed", "fr": "Branché, bouton enfoncé"}, "6": {"en": "Two cables plugged in", "fr": "Deux câbles branchés"}, "7": {"en": "Unknown", "fr": "Inconnu"}}, "evidence": {"ze22": "published", "ze33": "published"}, "sources": ["ecu"]}
+      ]
+    },
+    {
+      "id": "evc.2233BA",
+      "ecu": "evc",
+      "send": "2233BA",
+      "minimumLength": 1,
+      "period": 5,
+      "demand": "visible",
+      "signals": [
+        {"id": "charge.supply", "name": {"en": "Charging point", "fr": "Borne de charge"}, "category": "charging", "kind": "state", "offset": 0, "length": 1, "bitOffset": 6, "bitLength": 2, "states": {"0": {"en": "No power available", "fr": "Pas de courant disponible"}, "1": {"en": "Power available", "fr": "Courant disponible"}, "2": {"en": "Rapid charger available", "fr": "Borne rapide disponible"}}, "evidence": {"ze22": "published", "ze33": "published"}, "sources": ["ecu"]}
+      ]
+    },
+    {
+      "id": "evc.2233CB",
+      "ecu": "evc",
+      "send": "2233CB",
+      "minimumLength": 1,
+      "period": 10,
+      "demand": "visible",
+      "signals": [
+        {"id": "charge.finished", "name": {"en": "Charge finished", "fr": "Charge terminée"}, "category": "charging", "kind": "state", "offset": 0, "length": 1, "bitOffset": 7, "bitLength": 1, "states": {"0": {"en": "No", "fr": "Non"}, "1": {"en": "Yes", "fr": "Oui"}}, "evidence": {"ze22": "published", "ze33": "published"}, "sources": ["ecu"]}
+      ]
+    },
+    {
+      "id": "evc.223445",
+      "ecu": "evc",
+      "send": "223445",
+      "minimumLength": 2,
+      "period": 3,
+      "demand": "visible",
+      "signals": [
+        {"id": "charge.mainsPower", "name": {"en": "Power drawn from the grid", "fr": "Puissance tirée du réseau"}, "category": "charging", "unit": "kW", "decimals": 1, "offset": 0, "length": 2, "scale": 0.1, "invalidRaw": [65535], "min": 0, "max": 50, "evidence": {"ze22": "published", "ze33": "published"}, "sources": ["ecu"]}
+      ]
+    },
+    {
+      "id": "evc.223444",
+      "ecu": "evc",
+      "send": "223444",
+      "minimumLength": 1,
+      "period": 10,
+      "demand": "visible",
+      "signals": [
+        {"id": "charge.batteryLimit", "name": {"en": "Charging power the battery accepts", "fr": "Puissance de charge acceptée par la batterie"}, "category": "charging", "unit": "kW", "decimals": 1, "offset": 0, "length": 1, "scale": 0.3, "invalidRaw": [255], "min": 0, "max": 76, "evidence": {"ze22": "published", "ze33": "published"}, "sources": ["ecu"]}
+      ]
+    },
+    {
+      "id": "evc.2233B1",
+      "ecu": "evc",
+      "send": "2233B1",
+      "minimumLength": 1,
+      "period": 30,
+      "demand": "always",
+      "signals": [
+        {"id": "climate.outside", "name": {"en": "Outside temperature", "fr": "Température extérieure"}, "category": "climate", "unit": "°C", "offset": 0, "length": 1, "add": -40, "invalidRaw": [0, 255], "min": -39, "max": 70, "evidence": {"ze22": "seen", "ze33": "published"}, "sources": ["kzs", "ecu"]}
+      ]
+    },
+    {
+      "id": "evc.223307.short",
+      "ecu": "evc",
+      "send": "223307",
+      "minimumLength": 1,
+      "maximumLength": 1,
+      "period": 15,
+      "demand": "visible",
+      "signals": [
+        {"id": "climate.heaterWater", "name": {"en": "Heating water temperature", "fr": "Température de l’eau de chauffage"}, "category": "climate", "unit": "°C", "offset": 0, "length": 1, "add": -40, "invalidRaw": [0, 255], "min": -39, "max": 120, "evidence": {"ze22": "seen", "ze33": "published"}, "sources": ["kzs", "ecu"]}
+      ]
+    },
+    {
+      "id": "evc.223307.long",
+      "ecu": "evc",
+      "send": "223307",
+      "minimumLength": 2,
+      "maximumLength": 2,
+      "period": 15,
+      "demand": "visible",
+      "signals": [
+        {"id": "climate.heaterWater", "name": {"en": "Heating water temperature", "fr": "Température de l’eau de chauffage"}, "category": "climate", "unit": "°C", "offset": 0, "length": 2, "scale": 0.1, "add": -273, "invalidRaw": [0, 65535], "min": -39, "max": 120, "evidence": {"ze33": "published"}, "sources": ["ecu"]}
+      ]
+    },
+    {
+      "id": "evc.223347",
+      "ecu": "evc",
+      "send": "223347",
+      "minimumLength": 1,
+      "period": 10,
+      "demand": "visible",
+      "signals": [
+        {"id": "climate.heaterPower", "name": {"en": "Electric heater power", "fr": "Puissance du chauffage électrique"}, "category": "climate", "unit": "W", "offset": 0, "length": 1, "scale": 25, "invalidRaw": [255], "min": 0, "max": 6400, "evidence": {"ze22": "seen", "ze33": "published"}, "sources": ["kzs", "ecu"]}
+      ]
+    },
+    {
+      "id": "evc.2233A7",
+      "ecu": "evc",
+      "send": "2233A7",
+      "minimumLength": 1,
+      "period": 10,
+      "demand": "visible",
+      "signals": [
+        {"id": "climate.compressorPower", "name": {"en": "Air-conditioning power", "fr": "Puissance de la climatisation"}, "category": "climate", "unit": "W", "offset": 0, "length": 1, "scale": 25, "invalidRaw": [255], "min": 0, "max": 6400, "evidence": {"ze22": "published", "ze33": "published"}, "sources": ["ecu"]}
+      ]
+    },
+    {
+      "id": "evc.2233AE",
+      "ecu": "evc",
+      "send": "2233AE",
+      "minimumLength": 2,
+      "period": 10,
+      "demand": "visible",
+      "signals": [
+        {"id": "climate.compressorSpeed", "name": {"en": "Compressor speed", "fr": "Régime du compresseur"}, "category": "climate", "unit": "rpm", "offset": 0, "length": 2, "invalidRaw": [65535], "min": 0, "max": 12000, "evidence": {"ze22": "published", "ze33": "published"}, "sources": ["ecu"]}
+      ]
+    },
+    {
+      "id": "evc.223376",
+      "ecu": "evc",
+      "send": "223376",
+      "minimumLength": 2,
+      "period": 15,
+      "demand": "visible",
+      "signals": [
+        {"id": "climate.refrigerantPressure", "name": {"en": "Refrigerant pressure", "fr": "Pression du fluide frigorigène"}, "category": "climate", "unit": "bar", "decimals": 1, "offset": 0, "length": 2, "scale": 0.1, "invalidRaw": [65535], "min": 0, "max": 60, "evidence": {"ze22": "published", "ze33": "published"}, "sources": ["ecu"]}
+      ]
+    },
+    {
+      "id": "evc.2233A4",
+      "ecu": "evc",
+      "send": "2233A4",
+      "minimumLength": 1,
+      "period": 10,
+      "demand": "visible",
+      "signals": [
+        {"id": "climate.blower", "name": {"en": "Cabin fan", "fr": "Ventilation de l’habitacle"}, "category": "climate", "unit": "%", "offset": 0, "length": 1, "scale": 2, "invalidRaw": [255], "min": 0, "max": 100, "evidence": {"ze22": "published", "ze33": "published"}, "sources": ["ecu"]}
+      ]
+    },
+    {
+      "id": "evc.2233FB",
+      "ecu": "evc",
+      "send": "2233FB",
+      "minimumLength": 1,
+      "period": 15,
+      "demand": "visible",
+      "signals": [
+        {"id": "climate.preheating", "name": {"en": "Pre-heating requested", "fr": "Préchauffage demandé"}, "category": "climate", "kind": "state", "offset": 0, "length": 1, "bitOffset": 7, "bitLength": 1, "states": {"0": {"en": "No", "fr": "Non"}, "1": {"en": "Yes", "fr": "Oui"}}, "evidence": {"ze22": "published", "ze33": "published"}, "sources": ["ecu"]}
+      ]
+    },
+    {
+      "id": "evc.222005",
+      "ecu": "evc",
+      "send": "222005",
+      "minimumLength": 2,
+      "period": 10,
+      "demand": "always",
+      "signals": [
+        {"id": "lowVoltage.battery", "name": {"en": "12 V battery", "fr": "Batterie 12 V"}, "category": "lowVoltage", "unit": "V", "decimals": 2, "offset": 0, "length": 2, "scale": 0.01, "invalidRaw": [0, 65535], "min": 5, "max": 18, "evidence": {"ze22": "seen", "ze33": "seen"}, "sources": ["wican", "ecu"]}
+      ]
+    },
+    {
+      "id": "evc.223484",
+      "ecu": "evc",
+      "send": "223484",
+      "minimumLength": 2,
+      "period": 5,
+      "demand": "visible",
+      "signals": [
+        {"id": "lowVoltage.batteryCurrent", "name": {"en": "12 V battery current", "fr": "Courant de la batterie 12 V"}, "category": "lowVoltage", "unit": "A", "offset": 0, "length": 2, "add": -32768, "min": -500, "max": 500, "evidence": {"ze22": "published", "ze33": "published"}, "sources": ["ecu"]}
+      ]
+    },
+    {
+      "id": "evc.22302A",
+      "ecu": "evc",
+      "send": "22302A",
+      "minimumLength": 1,
+      "period": 10,
+      "demand": "visible",
+      "signals": [
+        {"id": "lowVoltage.converterState", "name": {"en": "12 V converter", "fr": "Convertisseur 12 V"}, "category": "lowVoltage", "kind": "state", "offset": 0, "length": 1, "bitOffset": 6, "bitLength": 2, "states": {"0": {"en": "Standby", "fr": "En veille"}, "1": {"en": "Awake, not supplying", "fr": "Réveillé, sans fournir"}, "2": {"en": "Supplying", "fr": "Fournit du courant"}}, "evidence": {"ze22": "published", "ze33": "published"}, "sources": ["ecu"]}
+      ]
+    },
+    {
+      "id": "evc.223024",
+      "ecu": "evc",
+      "send": "223024",
+      "minimumLength": 1,
+      "period": 5,
+      "demand": "visible",
+      "signals": [
+        {"id": "lowVoltage.converterVoltage", "name": {"en": "12 V converter voltage", "fr": "Tension du convertisseur 12 V"}, "category": "lowVoltage", "unit": "V", "decimals": 1, "offset": 0, "length": 1, "scale": 0.1, "add": 4, "invalidRaw": [255], "min": 4, "max": 18, "evidence": {"ze22": "published", "ze33": "published"}, "sources": ["ecu"]}
+      ]
+    },
+    {
+      "id": "evc.223025",
+      "ecu": "evc",
+      "send": "223025",
+      "minimumLength": 1,
+      "period": 5,
+      "demand": "visible",
+      "signals": [
+        {"id": "lowVoltage.converterCurrent", "name": {"en": "12 V converter current", "fr": "Courant du convertisseur 12 V"}, "category": "lowVoltage", "unit": "A", "offset": 0, "length": 1, "invalidRaw": [255], "min": 0, "max": 254, "evidence": {"ze22": "published", "ze33": "published"}, "sources": ["ecu"]}
+      ]
+    },
+    {
+      "id": "evc.223028",
+      "ecu": "evc",
+      "send": "223028",
+      "minimumLength": 1,
+      "period": 5,
+      "demand": "visible",
+      "signals": [
+        {"id": "lowVoltage.converterLoad", "name": {"en": "12 V converter load", "fr": "Charge du convertisseur 12 V"}, "category": "lowVoltage", "unit": "%", "offset": 0, "length": 1, "scale": 0.390625, "invalidRaw": [255], "min": 0, "max": 100, "evidence": {"ze22": "seen", "ze33": "seen"}, "sources": ["kzs", "ecu"]}
+      ]
+    },
+    {
+      "id": "evc.2233D4",
+      "ecu": "evc",
+      "send": "2233D4",
+      "minimumLength": 30,
+      "period": 600,
+      "demand": "once",
+      "signals": [
+        {"id": "chargeLog.odometer", "name": {"en": "Distance at the charge", "fr": "Distance à la charge"}, "category": "history", "unit": "km", "offset": 0, "length": 3, "invalidRaw": [0, 16777215], "min": 0, "max": 2000000, "count": 10, "stride": 3, "firstIndex": 1, "evidence": {"ze22": "confirmed", "ze33": "published"}, "sources": ["kzs", "ecu"]}
+      ]
+    },
+    {
+      "id": "evc.2233D5",
+      "ecu": "evc",
+      "send": "2233D5",
+      "minimumLength": 10,
+      "period": 600,
+      "demand": "once",
+      "signals": [
+        {"id": "chargeLog.end", "name": {"en": "End of the charge", "fr": "Fin de la charge"}, "category": "history", "kind": "state", "offset": 0, "length": 1, "states": {"0": {"en": "Ended normally", "fr": "Terminée normalement"}, "1": {"en": "Unplugged", "fr": "Débranchée"}, "2": {"en": "Power cut", "fr": "Coupure de courant"}, "3": {"en": "Fault", "fr": "Défaut"}, "4": {"en": "Scheduled charge", "fr": "Charge programmée"}, "5": {"en": "Charger fault 1", "fr": "Défaut chargeur 1"}, "6": {"en": "Charger fault 2", "fr": "Défaut chargeur 2"}, "7": {"en": "Charger fault 3", "fr": "Défaut chargeur 3"}, "8": {"en": "Charger fault 4", "fr": "Défaut chargeur 4"}, "9": {"en": "Charger fault 5", "fr": "Défaut chargeur 5"}, "10": {"en": "Charger fault 6", "fr": "Défaut chargeur 6"}}, "count": 10, "stride": 1, "firstIndex": 1, "evidence": {"ze22": "seen", "ze33": "published"}, "sources": ["kzs", "ecu"]}
+      ]
+    },
+    {
+      "id": "evc.2233D6",
+      "ecu": "evc",
+      "send": "2233D6",
+      "minimumLength": 10,
+      "period": 600,
+      "demand": "once",
+      "signals": [
+        {"id": "chargeLog.type", "name": {"en": "Type of charge", "fr": "Type de charge"}, "category": "history", "kind": "state", "offset": 0, "length": 1, "states": {"0": {"en": "Normal", "fr": "Normale"}, "1": {"en": "Rapid", "fr": "Rapide"}, "2": {"en": "Battery swap", "fr": "Échange de batterie"}, "3": {"en": "Unknown", "fr": "Inconnu"}, "4": {"en": "Scheduled", "fr": "Programmée"}}, "count": 10, "stride": 1, "firstIndex": 1, "evidence": {"ze22": "seen", "ze33": "published"}, "sources": ["kzs", "ecu"]}
+      ]
+    },
+    {
+      "id": "evc.2233D7",
+      "ecu": "evc",
+      "send": "2233D7",
+      "minimumLength": 20,
+      "period": 600,
+      "demand": "once",
+      "signals": [
+        {"id": "chargeLog.soc", "name": {"en": "State of charge at the end", "fr": "État de charge à la fin"}, "category": "history", "unit": "%", "offset": 0, "length": 2, "scale": 0.2, "invalidRaw": [65535], "min": 0, "max": 100, "count": 10, "stride": 2, "firstIndex": 1, "evidence": {"ze22": "seen", "ze33": "published"}, "sources": ["kzs", "ecu"]}
+      ]
+    },
+    {
+      "id": "evc.2233D8",
+      "ecu": "evc",
+      "send": "2233D8",
+      "minimumLength": 10,
+      "period": 600,
+      "demand": "once",
+      "signals": [
+        {"id": "chargeLog.temperature", "name": {"en": "Battery temperature", "fr": "Température de la batterie"}, "category": "history", "unit": "°C", "offset": 0, "length": 1, "add": -40, "invalidRaw": [0, 255], "min": -39, "max": 90, "count": 10, "stride": 1, "firstIndex": 1, "evidence": {"ze22": "seen", "ze33": "published"}, "sources": ["kzs", "ecu"]}
+      ]
+    },
+    {
+      "id": "evc.2233D9",
+      "ecu": "evc",
+      "send": "2233D9",
+      "minimumLength": 20,
+      "period": 600,
+      "demand": "once",
+      "signals": [
+        {"id": "chargeLog.duration", "name": {"en": "Duration", "fr": "Durée"}, "category": "history", "unit": "min", "offset": 0, "length": 2, "invalidRaw": [65535], "min": 0, "max": 20000, "count": 10, "stride": 2, "firstIndex": 1, "evidence": {"ze22": "seen", "ze33": "published"}, "sources": ["kzs", "ecu"]}
+      ]
+    },
+    {
+      "id": "evc.2181",
+      "ecu": "evc",
+      "send": "2181",
+      "minimumLength": 17,
+      "period": 3600,
+      "demand": "once",
+      "signals": [
+        {"id": "vehicle.vin", "name": {"en": "Vehicle identification number", "fr": "Numéro d’identification du véhicule"}, "category": "identity", "kind": "text", "offset": 0, "length": 17, "evidence": {"ze22": "seen", "ze33": "published"}, "sources": ["kzs", "ecu"]}
+      ]
+    },
+    {
+      "id": "lbc.2101.lg",
+      "ecu": "lbc",
+      "send": "2101",
+      "layout": "lbc.lg",
+      "minimumLength": 49,
+      "period": 5,
+      "demand": "visible",
+      "signals": [
+        {"id": "lbc.current", "name": {"en": "Current measured by the battery", "fr": "Courant mesuré par la batterie"}, "category": "battery", "unit": "A", "decimals": 1, "offset": 0, "length": 2, "scale": 0.1, "add": -500, "min": -500, "max": 500, "evidence": {"ze33": "seen"}, "sources": ["pack36", "ecu"]},
+        {"id": "lbc.inputLimit", "name": {"en": "Charging limit set by the battery", "fr": "Limite de charge fixée par la batterie"}, "category": "battery", "unit": "kW", "decimals": 1, "offset": 20, "length": 2, "scale": 0.01, "min": 0, "max": 200, "evidence": {"ze33": "seen"}, "sources": ["pack36", "ecu"]},
+        {"id": "lbc.outputLimit", "name": {"en": "Driving limit set by the battery", "fr": "Limite de puissance fixée par la batterie"}, "category": "battery", "unit": "kW", "decimals": 1, "offset": 22, "length": 2, "scale": 0.01, "min": 0, "max": 200, "evidence": {"ze33": "seen"}, "sources": ["pack36", "ecu"]},
+        {"id": "lbc.lowVoltage", "name": {"en": "12 V seen by the battery computer", "fr": "12 V vu par le calculateur de batterie"}, "category": "lowVoltage", "unit": "V", "decimals": 2, "offset": 26, "length": 2, "scale": 0.01, "min": 5, "max": 18, "evidence": {"ze33": "seen"}, "sources": ["pack36", "ecu"]},
+        {"id": "lbc.soc", "name": {"en": "State of charge, precise", "fr": "État de charge précis"}, "category": "battery", "unit": "%", "decimals": 2, "offset": 34, "length": 4, "signed": true, "scale": 0.0001, "min": 0, "max": 110, "evidence": {"ze33": "seen"}, "sources": ["pack36", "ecu"]},
+        {"id": "lbc.chargeLimit", "name": {"en": "Highest charging power accepted", "fr": "Puissance de charge maximale acceptée"}, "category": "charging", "unit": "kW", "decimals": 1, "offset": 40, "length": 2, "scale": 0.01, "min": 0, "max": 200, "evidence": {"ze33": "seen"}, "sources": ["pack36", "ecu"]},
+        {"id": "lbc.interlock", "name": {"en": "High-voltage interlock", "fr": "Boucle de sécurité haute tension"}, "category": "battery", "kind": "state", "offset": 42, "length": 1, "bitOffset": 2, "bitLength": 2, "states": {"0": {"en": "Unknown", "fr": "Inconnu"}, "1": {"en": "Open", "fr": "Ouvert"}, "2": {"en": "Closed", "fr": "Fermé"}}, "evidence": {"ze33": "published"}, "sources": ["ecu"]},
+        {"id": "lbc.isolation", "name": {"en": "Insulation measured by the battery", "fr": "Isolement mesuré par la batterie"}, "category": "battery", "unit": "kΩ", "offset": 43, "length": 2, "scale": 0.1, "invalidRaw": [0], "min": 0, "max": 6554, "evidence": {"ze33": "seen"}, "sources": ["pack36", "ecu"]}
+      ]
+    },
+    {
+      "id": "lbc.2101.aesc",
+      "ecu": "lbc",
+      "send": "2101",
+      "layout": "lbc.aesc",
+      "minimumLength": 51,
+      "period": 5,
+      "demand": "visible",
+      "signals": [
+        {"id": "lbc.current", "name": {"en": "Current measured by the battery", "fr": "Courant mesuré par la batterie"}, "category": "battery", "unit": "A", "decimals": 1, "offset": 6, "length": 4, "signed": true, "scale": 0.001, "min": -500, "max": 500, "evidence": {"ze22": "seen"}, "sources": ["kzs", "ecu"]},
+        {"id": "lbc.inputLimit", "name": {"en": "Charging limit set by the battery", "fr": "Limite de charge fixée par la batterie"}, "category": "battery", "unit": "kW", "decimals": 1, "offset": 22, "length": 2, "scale": 0.01, "min": 0, "max": 200, "evidence": {"ze22": "seen"}, "sources": ["kzs", "ecu"]},
+        {"id": "lbc.outputLimit", "name": {"en": "Driving limit set by the battery", "fr": "Limite de puissance fixée par la batterie"}, "category": "battery", "unit": "kW", "decimals": 1, "offset": 24, "length": 2, "scale": 0.01, "min": 0, "max": 200, "evidence": {"ze22": "seen"}, "sources": ["kzs", "ecu"]},
+        {"id": "lbc.cellSum", "name": {"en": "Sum of the cell voltages", "fr": "Somme des tensions des cellules"}, "category": "battery", "unit": "V", "decimals": 1, "offset": 26, "length": 2, "scale": 0.01, "min": 100, "max": 500, "evidence": {"ze22": "seen"}, "sources": ["kzs", "ecu"]},
+        {"id": "lbc.lowVoltage", "name": {"en": "12 V seen by the battery computer", "fr": "12 V vu par le calculateur de batterie"}, "category": "lowVoltage", "unit": "V", "decimals": 2, "offset": 28, "length": 2, "scale": 0.001, "min": 5, "max": 18, "evidence": {"ze22": "seen"}, "sources": ["kzs", "ecu"]},
+        {"id": "lbc.resistance", "name": {"en": "Internal resistance", "fr": "Résistance interne"}, "category": "battery", "unit": "mΩ", "offset": 32, "length": 2, "invalidRaw": [0, 65535], "min": 0, "max": 2000, "evidence": {"ze22": "seen"}, "sources": ["kzs"]},
+        {"id": "lbc.soc", "name": {"en": "State of charge, precise", "fr": "État de charge précis"}, "category": "battery", "unit": "%", "decimals": 2, "offset": 36, "length": 4, "signed": true, "scale": 0.0001, "min": 0, "max": 110, "evidence": {"ze22": "seen"}, "sources": ["kzs", "ecu"]},
+        {"id": "lbc.capacity", "name": {"en": "Present full capacity", "fr": "Capacité pleine actuelle"}, "category": "battery", "unit": "Ah", "decimals": 1, "offset": 40, "length": 4, "signed": true, "scale": 0.0001, "invalidRaw": [0], "min": 1, "max": 300, "evidence": {"ze22": "seen"}, "sources": ["kzs", "ecu"]},
+        {"id": "lbc.chargeLimit", "name": {"en": "Highest charging power accepted", "fr": "Puissance de charge maximale acceptée"}, "category": "charging", "unit": "kW", "decimals": 1, "offset": 46, "length": 2, "scale": 0.1, "invalidRaw": [32768], "min": 0, "max": 200, "evidence": {"ze22": "seen"}, "sources": ["kzs", "ecu"]},
+        {"id": "lbc.isolation", "name": {"en": "Insulation measured by the battery", "fr": "Isolement mesuré par la batterie"}, "category": "battery", "unit": "kΩ", "offset": 49, "length": 2, "scale": 0.1, "invalidRaw": [0], "min": 0, "max": 6554, "evidence": {"ze22": "published"}, "sources": ["ecu"]}
+      ]
+    },
+    {
+      "id": "lbc.2103.lg",
+      "ecu": "lbc",
+      "send": "2103",
+      "layout": "lbc.lg",
+      "minimumLength": 27,
+      "period": 10,
+      "demand": "visible",
+      "signals": [
+        {"id": "lbc.cellMax", "name": {"en": "Highest cell voltage", "fr": "Tension de cellule la plus haute"}, "category": "battery", "unit": "V", "decimals": 2, "offset": 10, "length": 2, "scale": 0.01, "invalidRaw": [0, 65535], "min": 1, "max": 5, "evidence": {"ze33": "seen"}, "sources": ["pack36", "ecu"]},
+        {"id": "lbc.cellMin", "name": {"en": "Lowest cell voltage", "fr": "Tension de cellule la plus basse"}, "category": "battery", "unit": "V", "decimals": 2, "offset": 12, "length": 2, "scale": 0.01, "invalidRaw": [0, 65535], "min": 1, "max": 5, "evidence": {"ze33": "seen"}, "sources": ["pack36", "ecu"]},
+        {"id": "lbc.relays", "name": {"en": "Contactors seen by the battery", "fr": "Contacteurs vus par la batterie"}, "category": "battery", "kind": "state", "offset": 21, "length": 1, "bitOffset": 4, "bitLength": 2, "states": {"0": {"en": "Pre-charging", "fr": "Précharge"}, "1": {"en": "Closed", "fr": "Fermés"}, "2": {"en": "Open", "fr": "Ouverts"}, "3": {"en": "Changing", "fr": "En transition"}}, "evidence": {"ze33": "published"}, "sources": ["ecu"]},
+        {"id": "lbc.rawSoc", "name": {"en": "Internal state of charge", "fr": "État de charge interne"}, "category": "battery", "unit": "%", "decimals": 2, "offset": 22, "length": 2, "scale": 0.01, "min": 0, "max": 110, "evidence": {"ze33": "seen"}, "sources": ["pack36", "ecu"], "note": {"en": "Includes the reserve that the dashboard hides.", "fr": "Inclut la réserve que le tableau de bord masque."}}
+      ]
+    },
+    {
+      "id": "lbc.2103.aesc",
+      "ecu": "lbc",
+      "send": "2103",
+      "layout": "lbc.aesc",
+      "minimumLength": 33,
+      "period": 10,
+      "demand": "visible",
+      "signals": [
+        {"id": "lbc.cellMax", "name": {"en": "Highest cell voltage", "fr": "Tension de cellule la plus haute"}, "category": "battery", "unit": "V", "decimals": 3, "offset": 10, "length": 2, "scale": 0.001, "invalidRaw": [0, 65535], "min": 1, "max": 5, "evidence": {"ze22": "seen"}, "sources": ["kzs", "ecu"]},
+        {"id": "lbc.cellMin", "name": {"en": "Lowest cell voltage", "fr": "Tension de cellule la plus basse"}, "category": "battery", "unit": "V", "decimals": 3, "offset": 12, "length": 2, "scale": 0.001, "invalidRaw": [0, 65535], "min": 1, "max": 5, "evidence": {"ze22": "seen"}, "sources": ["kzs", "ecu"]}
+      ]
+    },
+    {
+      "id": "lbc.2104.lg",
+      "ecu": "lbc",
+      "send": "2104",
+      "layout": "lbc.lg",
+      "minimumLength": 75,
+      "period": 30,
+      "demand": "visible",
+      "signals": [
+        {"id": "module", "name": {"en": "Module temperature", "fr": "Température du module"}, "category": "battery", "unit": "°C", "offset": 2, "length": 1, "add": -40, "invalidRaw": [255], "min": -40, "max": 90, "count": 24, "stride": 3, "firstIndex": 1, "evidence": {"ze33": "confirmed"}, "sources": ["ze33log", "pack36", "ecu"], "note": {"en": "Empty positions are not shown. The four sensors read on a van matched the pack temperature.", "fr": "Les positions vides ne sont pas affichées. Les quatre capteurs lus sur un van correspondaient à la température du pack."}},
+        {"id": "lbc.temperatureMin", "name": {"en": "Coldest module", "fr": "Module le plus froid"}, "category": "battery", "unit": "°C", "offset": 72, "length": 1, "add": -40, "invalidRaw": [255], "min": -40, "max": 90, "evidence": {"ze33": "seen"}, "sources": ["pack36", "ecu"]},
+        {"id": "lbc.temperatureMean", "name": {"en": "Average module temperature", "fr": "Température moyenne des modules"}, "category": "battery", "unit": "°C", "offset": 73, "length": 1, "add": -40, "invalidRaw": [255], "min": -40, "max": 90, "evidence": {"ze33": "seen"}, "sources": ["pack36", "ecu"]},
+        {"id": "lbc.temperatureMax", "name": {"en": "Warmest module", "fr": "Module le plus chaud"}, "category": "battery", "unit": "°C", "offset": 74, "length": 1, "add": -40, "invalidRaw": [255], "min": -40, "max": 90, "evidence": {"ze33": "seen"}, "sources": ["pack36", "ecu"]}
+      ]
+    },
+    {
+      "id": "lbc.2104.aesc",
+      "ecu": "lbc",
+      "send": "2104",
+      "layout": "lbc.aesc",
+      "minimumLength": 14,
+      "period": 30,
+      "demand": "visible",
+      "signals": [
+        {"id": "module", "name": {"en": "Module temperature", "fr": "Température du module"}, "category": "battery", "unit": "°C", "offset": 2, "length": 1, "signed": true, "min": -40, "max": 90, "count": 4, "stride": 3, "firstIndex": 1, "evidence": {"ze22": "seen"}, "sources": ["kzs", "ecu"]},
+        {"id": "lbc.temperatureMin", "name": {"en": "Coldest module", "fr": "Module le plus froid"}, "category": "battery", "unit": "°C", "offset": 12, "length": 1, "signed": true, "min": -40, "max": 90, "evidence": {"ze22": "seen"}, "sources": ["kzs", "ecu"]}
+      ]
+    },
+    {
+      "id": "lbc.2141",
+      "ecu": "lbc",
+      "send": "2141",
+      "minimumLength": 124,
+      "period": 20,
+      "demand": "visible",
+      "signals": [
+        {"id": "cell", "name": {"en": "Cell voltage", "fr": "Tension de la cellule"}, "category": "battery", "unit": "V", "decimals": 3, "offset": 0, "length": 2, "scale": 0.001, "invalidRaw": [0, 65535], "min": 1, "max": 5, "count": 62, "stride": 2, "firstIndex": 1, "evidence": {"ze22": "confirmed", "ze33": "confirmed"}, "sources": ["kzs", "ze33log", "ecu"]}
+      ]
+    },
+    {
+      "id": "lbc.2142",
+      "ecu": "lbc",
+      "send": "2142",
+      "minimumLength": 72,
+      "period": 20,
+      "demand": "visible",
+      "signals": [
+        {"id": "cell", "name": {"en": "Cell voltage", "fr": "Tension de la cellule"}, "category": "battery", "unit": "V", "decimals": 3, "offset": 0, "length": 2, "scale": 0.001, "invalidRaw": [0, 65535], "min": 1, "max": 5, "count": 34, "stride": 2, "firstIndex": 63, "evidence": {"ze22": "confirmed", "ze33": "seen"}, "sources": ["kzs", "pack36", "ecu"]},
+        {"id": "lbc.packVoltage", "name": {"en": "Voltage measured by the battery", "fr": "Tension mesurée par la batterie"}, "category": "battery", "unit": "V", "decimals": 1, "offset": 68, "length": 2, "scale": 0.01, "invalidRaw": [0, 65535], "min": 100, "max": 500, "evidence": {"ze22": "published", "ze33": "seen"}, "sources": ["pack36", "ecu"]}
+      ]
+    },
+    {
+      "id": "lbc.2107.lg",
+      "ecu": "lbc",
+      "send": "2107",
+      "layout": "lbc.lg",
+      "minimumLength": 12,
+      "period": 30,
+      "demand": "visible",
+      "signals": [
+        {"id": "balancing", "name": {"en": "Balancing switches, group", "fr": "Interrupteurs d’équilibrage, groupe"}, "category": "battery", "offset": 0, "length": 1, "min": 0, "max": 255, "count": 12, "stride": 1, "firstIndex": 1, "evidence": {"ze33": "seen"}, "sources": ["pack36", "ecu"], "note": {"en": "Raw byte of each group. One bit set means one cell is being balanced.", "fr": "Octet brut de chaque groupe. Un bit à 1 signifie qu’une cellule est en équilibrage."}}
+      ]
+    },
+    {
+      "id": "lbc.2107.aesc",
+      "ecu": "lbc",
+      "send": "2107",
+      "layout": "lbc.aesc",
+      "minimumLength": 24,
+      "period": 30,
+      "demand": "visible",
+      "signals": [
+        {"id": "balancing", "name": {"en": "Balancing switches, group", "fr": "Interrupteurs d’équilibrage, groupe"}, "category": "battery", "offset": 0, "length": 1, "bitOffset": 4, "bitLength": 4, "min": 0, "max": 15, "count": 24, "stride": 1, "firstIndex": 1, "evidence": {"ze22": "seen"}, "sources": ["kzs", "ecu"], "note": {"en": "Each group covers four cells. One bit set means one cell is being balanced.", "fr": "Chaque groupe couvre quatre cellules. Un bit à 1 signifie qu’une cellule est en équilibrage."}}
+      ]
+    },
+    {
+      "id": "lbc.2161.lg",
+      "ecu": "lbc",
+      "send": "2161",
+      "layout": "lbc.lg",
+      "minimumLength": 18,
+      "period": 600,
+      "demand": "once",
+      "signals": [
+        {"id": "lbc.capacity", "name": {"en": "Present full capacity", "fr": "Capacité pleine actuelle"}, "category": "battery", "unit": "Ah", "decimals": 1, "offset": 0, "length": 4, "signed": true, "scale": 0.0001, "invalidRaw": [0], "min": 1, "max": 300, "evidence": {"ze33": "seen"}, "sources": ["pack36", "ecu"]},
+        {"id": "lbc.soh", "name": {"en": "Health measured by the battery", "fr": "Santé mesurée par la batterie"}, "category": "battery", "unit": "%", "decimals": 1, "offset": 7, "length": 1, "scale": 0.5, "invalidRaw": [0, 255], "min": 50.5, "max": 120, "evidence": {"ze33": "seen"}, "sources": ["pack36", "ecu"]},
+        {"id": "lbc.sohMin", "name": {"en": "Health of the weakest module group", "fr": "Santé du groupe de modules le plus faible"}, "category": "battery", "unit": "%", "decimals": 1, "offset": 8, "length": 1, "scale": 0.5, "invalidRaw": [0, 255], "min": 50.5, "max": 120, "evidence": {"ze33": "seen"}, "sources": ["pack36", "ecu"]},
+        {"id": "lbc.distance", "name": {"en": "Distance driven by this battery", "fr": "Distance parcourue par cette batterie"}, "category": "battery", "unit": "km", "offset": 9, "length": 4, "signed": true, "min": 0, "max": 2000000, "evidence": {"ze33": "seen"}, "sources": ["pack36", "ecu"]},
+        {"id": "lbc.energyTotal", "name": {"en": "Energy through this battery", "fr": "Énergie passée par cette batterie"}, "category": "battery", "unit": "kWh", "offset": 13, "length": 4, "signed": true, "min": 0, "max": 1000000, "evidence": {"ze33": "seen"}, "sources": ["pack36", "ecu"]}
+      ]
+    },
+    {
+      "id": "lbc.2161.aesc",
+      "ecu": "lbc",
+      "send": "2161",
+      "layout": "lbc.aesc",
+      "minimumLength": 22,
+      "period": 600,
+      "demand": "once",
+      "signals": [
+        {"id": "lbc.soh", "name": {"en": "Health measured by the battery", "fr": "Santé mesurée par la batterie"}, "category": "battery", "unit": "%", "decimals": 1, "offset": 8, "length": 1, "scale": 0.5, "invalidRaw": [0, 255], "min": 1, "max": 120, "evidence": {"ze22": "seen"}, "sources": ["kzs", "ecu"]},
+        {"id": "lbc.distance", "name": {"en": "Distance driven by this battery", "fr": "Distance parcourue par cette batterie"}, "category": "battery", "unit": "km", "offset": 9, "length": 4, "signed": true, "min": 0, "max": 2000000, "evidence": {"ze22": "seen"}, "sources": ["kzs", "ecu"]},
+        {"id": "lbc.energyTotal", "name": {"en": "Energy through this battery", "fr": "Énergie passée par cette batterie"}, "category": "battery", "unit": "kWh", "offset": 13, "length": 4, "signed": true, "min": 0, "max": 1000000, "evidence": {"ze22": "confirmed"}, "sources": ["kzs", "ecu"]}
+      ]
+    },
+    {
+      "id": "lbc.2166",
+      "ecu": "lbc",
+      "send": "2166",
+      "minimumLength": 8,
+      "period": 600,
+      "demand": "once",
+      "signals": [
+        {"id": "lbc.quickCharges", "name": {"en": "Rapid charges", "fr": "Charges rapides"}, "category": "history", "offset": 0, "length": 2, "invalidRaw": [65535], "min": 0, "max": 65534, "evidence": {"ze22": "seen", "ze33": "seen"}, "sources": ["kzs", "pack36", "ecu"]},
+        {"id": "lbc.normalCharges", "name": {"en": "Normal charges", "fr": "Charges normales"}, "category": "history", "offset": 2, "length": 2, "invalidRaw": [65535], "min": 0, "max": 65534, "evidence": {"ze22": "seen", "ze33": "seen"}, "sources": ["kzs", "pack36", "ecu"]},
+        {"id": "lbc.fullCharges", "name": {"en": "Full charges", "fr": "Charges complètes"}, "category": "history", "offset": 4, "length": 2, "invalidRaw": [65535], "min": 0, "max": 65534, "evidence": {"ze22": "seen", "ze33": "seen"}, "sources": ["kzs", "pack36", "ecu"]},
+        {"id": "lbc.partialCharges", "name": {"en": "Partial charges", "fr": "Charges partielles"}, "category": "history", "offset": 6, "length": 2, "invalidRaw": [65535], "min": 0, "max": 65534, "evidence": {"ze22": "seen", "ze33": "seen"}, "sources": ["kzs", "pack36", "ecu"]}
+      ]
+    },
+    {
+      "id": "lbc.2101.lg22",
+      "ecu": "lbc",
+      "send": "2101",
+      "layout": "lbc.lg22",
+      "minimumLength": 49,
+      "period": 5,
+      "demand": "visible",
+      "signals": [
+        {"id": "lbc.current", "name": {"en": "Current measured by the battery", "fr": "Courant mesuré par la batterie"}, "category": "battery", "unit": "A", "decimals": 1, "offset": 0, "length": 2, "scale": 0.1, "add": -500, "min": -500, "max": 500, "evidence": {"ze22": "published"}, "sources": ["ecu"]},
+        {"id": "lbc.inputLimit", "name": {"en": "Charging limit set by the battery", "fr": "Limite de charge fixée par la batterie"}, "category": "battery", "unit": "kW", "decimals": 1, "offset": 20, "length": 2, "scale": 0.01, "min": 0, "max": 200, "evidence": {"ze22": "published"}, "sources": ["ecu"]},
+        {"id": "lbc.outputLimit", "name": {"en": "Driving limit set by the battery", "fr": "Limite de puissance fixée par la batterie"}, "category": "battery", "unit": "kW", "decimals": 1, "offset": 22, "length": 2, "scale": 0.01, "min": 0, "max": 200, "evidence": {"ze22": "published"}, "sources": ["ecu"]},
+        {"id": "lbc.lowVoltage", "name": {"en": "12 V seen by the battery computer", "fr": "12 V vu par le calculateur de batterie"}, "category": "lowVoltage", "unit": "V", "decimals": 2, "offset": 26, "length": 2, "scale": 0.01, "min": 5, "max": 18, "evidence": {"ze22": "published"}, "sources": ["ecu"]},
+        {"id": "lbc.soc", "name": {"en": "State of charge, precise", "fr": "État de charge précis"}, "category": "battery", "unit": "%", "decimals": 2, "offset": 34, "length": 4, "signed": true, "scale": 0.0001, "min": 0, "max": 110, "evidence": {"ze22": "published"}, "sources": ["ecu"]},
+        {"id": "lbc.chargeLimit", "name": {"en": "Highest charging power accepted", "fr": "Puissance de charge maximale acceptée"}, "category": "charging", "unit": "kW", "decimals": 1, "offset": 40, "length": 2, "scale": 0.01, "min": 0, "max": 200, "evidence": {"ze22": "published"}, "sources": ["ecu"]},
+        {"id": "lbc.interlock", "name": {"en": "High-voltage interlock", "fr": "Boucle de sécurité haute tension"}, "category": "battery", "kind": "state", "offset": 42, "length": 1, "bitOffset": 2, "bitLength": 2, "states": {"0": {"en": "Unknown", "fr": "Inconnu"}, "1": {"en": "Open", "fr": "Ouvert"}, "2": {"en": "Closed", "fr": "Fermé"}}, "evidence": {"ze22": "published"}, "sources": ["ecu"]},
+        {"id": "lbc.isolation", "name": {"en": "Insulation measured by the battery", "fr": "Isolement mesuré par la batterie"}, "category": "battery", "unit": "kΩ", "offset": 43, "length": 2, "scale": 0.1, "invalidRaw": [0], "min": 0, "max": 6554, "evidence": {"ze22": "published"}, "sources": ["ecu"]}
+      ]
+    },
+    {
+      "id": "lbc.2103.lg22",
+      "ecu": "lbc",
+      "send": "2103",
+      "layout": "lbc.lg22",
+      "minimumLength": 27,
+      "period": 10,
+      "demand": "visible",
+      "signals": [
+        {"id": "lbc.cellMax", "name": {"en": "Highest cell voltage", "fr": "Tension de cellule la plus haute"}, "category": "battery", "unit": "V", "decimals": 2, "offset": 10, "length": 2, "scale": 0.01, "invalidRaw": [0, 65535], "min": 1, "max": 5, "evidence": {"ze22": "published"}, "sources": ["ecu"]},
+        {"id": "lbc.cellMin", "name": {"en": "Lowest cell voltage", "fr": "Tension de cellule la plus basse"}, "category": "battery", "unit": "V", "decimals": 2, "offset": 12, "length": 2, "scale": 0.01, "invalidRaw": [0, 65535], "min": 1, "max": 5, "evidence": {"ze22": "published"}, "sources": ["ecu"]},
+        {"id": "lbc.relays", "name": {"en": "Contactors seen by the battery", "fr": "Contacteurs vus par la batterie"}, "category": "battery", "kind": "state", "offset": 21, "length": 1, "bitOffset": 4, "bitLength": 2, "states": {"0": {"en": "Pre-charging", "fr": "Précharge"}, "1": {"en": "Closed", "fr": "Fermés"}, "2": {"en": "Open", "fr": "Ouverts"}, "3": {"en": "Changing", "fr": "En transition"}}, "evidence": {"ze22": "published"}, "sources": ["ecu"]},
+        {"id": "lbc.rawSoc", "name": {"en": "Internal state of charge", "fr": "État de charge interne"}, "category": "battery", "unit": "%", "decimals": 2, "offset": 22, "length": 2, "scale": 0.01, "min": 0, "max": 110, "evidence": {"ze22": "published"}, "sources": ["ecu"], "note": {"en": "Includes the reserve that the dashboard hides.", "fr": "Inclut la réserve que le tableau de bord masque."}}
+      ]
+    },
+    {
+      "id": "lbc.2104.lg22",
+      "ecu": "lbc",
+      "send": "2104",
+      "layout": "lbc.lg22",
+      "minimumLength": 75,
+      "period": 30,
+      "demand": "visible",
+      "signals": [
+        {"id": "module", "name": {"en": "Module temperature", "fr": "Température du module"}, "category": "battery", "unit": "°C", "offset": 2, "length": 1, "add": -40, "invalidRaw": [255], "min": -40, "max": 90, "count": 24, "stride": 3, "firstIndex": 1, "evidence": {"ze22": "published"}, "sources": ["ecu"], "note": {"en": "Empty positions are not shown. The four sensors read on a van matched the pack temperature.", "fr": "Les positions vides ne sont pas affichées. Les quatre capteurs lus sur un van correspondaient à la température du pack."}},
+        {"id": "lbc.temperatureMin", "name": {"en": "Coldest module", "fr": "Module le plus froid"}, "category": "battery", "unit": "°C", "offset": 72, "length": 1, "add": -40, "invalidRaw": [255], "min": -40, "max": 90, "evidence": {"ze22": "published"}, "sources": ["ecu"]},
+        {"id": "lbc.temperatureMean", "name": {"en": "Average module temperature", "fr": "Température moyenne des modules"}, "category": "battery", "unit": "°C", "offset": 73, "length": 1, "add": -40, "invalidRaw": [255], "min": -40, "max": 90, "evidence": {"ze22": "published"}, "sources": ["ecu"]},
+        {"id": "lbc.temperatureMax", "name": {"en": "Warmest module", "fr": "Module le plus chaud"}, "category": "battery", "unit": "°C", "offset": 74, "length": 1, "add": -40, "invalidRaw": [255], "min": -40, "max": 90, "evidence": {"ze22": "published"}, "sources": ["ecu"]}
+      ]
+    },
+    {
+      "id": "lbc.2107.lg22",
+      "ecu": "lbc",
+      "send": "2107",
+      "layout": "lbc.lg22",
+      "minimumLength": 12,
+      "period": 30,
+      "demand": "visible",
+      "signals": [
+        {"id": "balancing", "name": {"en": "Balancing switches, group", "fr": "Interrupteurs d’équilibrage, groupe"}, "category": "battery", "offset": 0, "length": 1, "min": 0, "max": 255, "count": 12, "stride": 1, "firstIndex": 1, "evidence": {"ze22": "published"}, "sources": ["ecu"], "note": {"en": "Raw byte of each group. One bit set means one cell is being balanced.", "fr": "Octet brut de chaque groupe. Un bit à 1 signifie qu’une cellule est en équilibrage."}}
+      ]
+    },
+    {
+      "id": "lbc.2161.lg22",
+      "ecu": "lbc",
+      "send": "2161",
+      "layout": "lbc.lg22",
+      "minimumLength": 18,
+      "period": 600,
+      "demand": "once",
+      "signals": [
+        {"id": "lbc.capacity", "name": {"en": "Present full capacity", "fr": "Capacité pleine actuelle"}, "category": "battery", "unit": "Ah", "decimals": 1, "offset": 0, "length": 4, "signed": true, "scale": 0.0001, "invalidRaw": [0], "min": 1, "max": 300, "evidence": {"ze22": "published"}, "sources": ["ecu"]},
+        {"id": "lbc.soh", "name": {"en": "Health measured by the battery", "fr": "Santé mesurée par la batterie"}, "category": "battery", "unit": "%", "decimals": 1, "offset": 7, "length": 1, "invalidRaw": [0, 255], "min": 1, "max": 120, "evidence": {"ze22": "published"}, "sources": ["ecu"]},
+        {"id": "lbc.sohMin", "name": {"en": "Health of the weakest module group", "fr": "Santé du groupe de modules le plus faible"}, "category": "battery", "unit": "%", "decimals": 1, "offset": 8, "length": 1, "invalidRaw": [0, 255], "min": 1, "max": 120, "evidence": {"ze22": "published"}, "sources": ["ecu"]},
+        {"id": "lbc.distance", "name": {"en": "Distance driven by this battery", "fr": "Distance parcourue par cette batterie"}, "category": "battery", "unit": "km", "offset": 9, "length": 4, "signed": true, "min": 0, "max": 2000000, "evidence": {"ze22": "published"}, "sources": ["ecu"]},
+        {"id": "lbc.energyTotal", "name": {"en": "Energy through this battery", "fr": "Énergie passée par cette batterie"}, "category": "battery", "unit": "kWh", "offset": 13, "length": 4, "signed": true, "min": 0, "max": 1000000, "evidence": {"ze22": "published"}, "sources": ["ecu"]}
+      ]
+    },
+    {
+      "id": "cluster.2118",
+      "ecu": "cluster",
+      "send": "2118",
+      "minimumLength": 3,
+      "period": 60,
+      "demand": "always",
+      "signals": [
+        {"id": "vehicle.odometer", "name": {"en": "Odometer", "fr": "Compteur kilométrique"}, "category": "driving", "unit": "km", "offset": 0, "length": 3, "invalidRaw": [16777215], "min": 0, "max": 2000000, "evidence": {"ze22": "confirmed", "ze33": "published"}, "sources": ["kzs", "ecu"]}
+      ]
+    },
+    {
+      "id": "cluster.2119",
+      "ecu": "cluster",
+      "send": "2119",
+      "minimumLength": 2,
+      "period": 600,
+      "demand": "once",
+      "signals": [
+        {"id": "service.distance", "name": {"en": "Distance to the next service", "fr": "Distance avant l’entretien"}, "category": "body", "unit": "km", "offset": 0, "length": 2, "invalidRaw": [65535], "min": 0, "max": 65000, "evidence": {"ze22": "confirmed", "ze33": "published"}, "sources": ["kzs", "ecu"]}
+      ]
+    },
+    {
+      "id": "cluster.211A",
+      "ecu": "cluster",
+      "send": "211A",
+      "minimumLength": 1,
+      "period": 600,
+      "demand": "once",
+      "signals": [
+        {"id": "service.months", "name": {"en": "Time to the next service", "fr": "Temps avant l’entretien"}, "category": "body", "unit": "months", "offset": 0, "length": 1, "invalidRaw": [255], "min": 0, "max": 60, "evidence": {"ze22": "seen", "ze33": "published"}, "sources": ["kzs", "ecu"], "note": {"en": "The one van tested always reported 0.", "fr": "Le seul van testé a toujours indiqué 0."}}
+      ]
+    },
+    {
+      "id": "bcm.22FD02",
+      "ecu": "bcm",
+      "send": "22FD02",
+      "minimumLength": 1,
+      "period": 5,
+      "demand": "visible",
+      "signals": [
+        {"id": "door.frontLeft", "name": {"en": "Front left door", "fr": "Porte avant gauche"}, "category": "body", "kind": "state", "offset": 0, "length": 1, "bitOffset": 7, "bitLength": 1, "states": {"0": {"en": "Closed", "fr": "Fermée"}, "1": {"en": "Open", "fr": "Ouverte"}}, "evidence": {"ze22": "confirmed", "ze33": "published"}, "sources": ["kzs", "ecu"]},
+        {"id": "door.frontRight", "name": {"en": "Front right door", "fr": "Porte avant droite"}, "category": "body", "kind": "state", "offset": 0, "length": 1, "bitOffset": 6, "bitLength": 1, "states": {"0": {"en": "Closed", "fr": "Fermée"}, "1": {"en": "Open", "fr": "Ouverte"}}, "evidence": {"ze22": "confirmed", "ze33": "published"}, "sources": ["kzs", "ecu"]},
+        {"id": "door.rearLeft", "name": {"en": "Rear left door", "fr": "Porte arrière gauche"}, "category": "body", "kind": "state", "offset": 0, "length": 1, "bitOffset": 5, "bitLength": 1, "states": {"0": {"en": "Closed", "fr": "Fermée"}, "1": {"en": "Open", "fr": "Ouverte"}}, "evidence": {"ze22": "confirmed", "ze33": "published"}, "sources": ["kzs", "ecu"]},
+        {"id": "door.rearRight", "name": {"en": "Rear right door", "fr": "Porte arrière droite"}, "category": "body", "kind": "state", "offset": 0, "length": 1, "bitOffset": 4, "bitLength": 1, "states": {"0": {"en": "Closed", "fr": "Fermée"}, "1": {"en": "Open", "fr": "Ouverte"}}, "evidence": {"ze22": "confirmed", "ze33": "published"}, "sources": ["kzs", "ecu"]},
+        {"id": "door.back", "name": {"en": "Rear load door", "fr": "Porte du coffre"}, "category": "body", "kind": "state", "offset": 0, "length": 1, "bitOffset": 3, "bitLength": 1, "states": {"0": {"en": "Closed", "fr": "Fermée"}, "1": {"en": "Open", "fr": "Ouverte"}}, "evidence": {"ze22": "confirmed", "ze33": "published"}, "sources": ["kzs", "ecu"]}
+      ]
+    },
+    {
+      "id": "peb.222002.inv",
+      "ecu": "peb",
+      "send": "222002",
+      "layout": "peb.inv",
+      "minimumLength": 2,
+      "period": 1,
+      "demand": "visible",
+      "signals": [
+        {"id": "motor.torque", "name": {"en": "Motor torque", "fr": "Couple du moteur"}, "category": "motor", "unit": "Nm", "offset": 0, "length": 2, "scale": 0.015625, "add": -254, "min": -254, "max": 770, "evidence": {"ze33": "published"}, "sources": ["ecu"]}
+      ]
+    },
+    {
+      "id": "peb.22700C.inv",
+      "ecu": "peb",
+      "send": "22700C",
+      "layout": "peb.inv",
+      "minimumLength": 3,
+      "period": 15,
+      "demand": "visible",
+      "signals": [
+        {"id": "motor.powerStageTemperature", "name": {"en": "Power electronics temperature", "fr": "Température de l’électronique de puissance"}, "category": "motor", "unit": "°C", "offset": 0, "length": 3, "scale": 0.001953125, "add": -40, "min": -40, "max": 200, "evidence": {"ze33": "published"}, "sources": ["ecu"]}
+      ]
+    },
+    {
+      "id": "peb.22700F.inv",
+      "ecu": "peb",
+      "send": "22700F",
+      "layout": "peb.inv",
+      "minimumLength": 3,
+      "period": 15,
+      "demand": "visible",
+      "signals": [
+        {"id": "motor.statorTemperature", "name": {"en": "Motor temperature", "fr": "Température du moteur"}, "category": "motor", "unit": "°C", "offset": 0, "length": 3, "scale": 0.001953125, "add": -40, "min": -40, "max": 250, "evidence": {"ze33": "published"}, "sources": ["ecu"]}
+      ]
+    },
+    {
+      "id": "peb.22700B.inv",
+      "ecu": "peb",
+      "send": "22700B",
+      "layout": "peb.inv",
+      "minimumLength": 3,
+      "period": 15,
+      "demand": "visible",
+      "signals": [
+        {"id": "motor.excitationTemperature", "name": {"en": "Rotor excitation temperature", "fr": "Température de l’excitation du rotor"}, "category": "motor", "unit": "°C", "offset": 0, "length": 3, "scale": 0.001953125, "add": -40, "min": -40, "max": 250, "evidence": {"ze33": "published"}, "sources": ["ecu"]}
+      ]
+    },
+    {
+      "id": "peb.223025.gen1",
+      "ecu": "peb",
+      "send": "223025",
+      "layout": "peb.gen1",
+      "minimumLength": 2,
+      "period": 1,
+      "demand": "visible",
+      "signals": [
+        {"id": "motor.torque", "name": {"en": "Motor torque", "fr": "Couple du moteur"}, "category": "motor", "unit": "Nm", "offset": 0, "length": 2, "signed": true, "scale": 0.03125, "min": -500, "max": 500, "evidence": {"ze22": "published"}, "sources": ["ecu"]}
+      ]
+    },
+    {
+      "id": "peb.22302B.gen1",
+      "ecu": "peb",
+      "send": "22302B",
+      "layout": "peb.gen1",
+      "minimumLength": 2,
+      "period": 15,
+      "demand": "visible",
+      "signals": [
+        {"id": "motor.powerStageTemperature", "name": {"en": "Power electronics temperature", "fr": "Température de l’électronique de puissance"}, "category": "motor", "unit": "°C", "offset": 0, "length": 2, "signed": true, "scale": 0.015625, "min": -40, "max": 200, "evidence": {"ze22": "seen"}, "sources": ["kzs", "ecu"]}
+      ]
+    },
+    {
+      "id": "peb.22302C.gen1",
+      "ecu": "peb",
+      "send": "22302C",
+      "layout": "peb.gen1",
+      "minimumLength": 2,
+      "period": 15,
+      "demand": "visible",
+      "signals": [
+        {"id": "motor.statorTemperature", "name": {"en": "Motor temperature", "fr": "Température du moteur"}, "category": "motor", "unit": "°C", "offset": 0, "length": 2, "signed": true, "scale": 0.015625, "min": -40, "max": 250, "evidence": {"ze22": "seen"}, "sources": ["kzs", "ecu"]}
+      ]
+    },
+    {
+      "id": "peb.223035.gen1",
+      "ecu": "peb",
+      "send": "223035",
+      "layout": "peb.gen1",
+      "minimumLength": 2,
+      "period": 15,
+      "demand": "visible",
+      "signals": [
+        {"id": "motor.rotorTemperature", "name": {"en": "Rotor temperature", "fr": "Température du rotor"}, "category": "motor", "unit": "°C", "offset": 0, "length": 2, "signed": true, "scale": 0.015625, "min": -40, "max": 250, "evidence": {"ze22": "published"}, "sources": ["ecu"]}
+      ]
+    },
+    {
+      "id": "bcb.223026.7kw",
+      "ecu": "bcb",
+      "send": "223026",
+      "layout": "bcb.7kw",
+      "minimumLength": 2,
+      "period": 3,
+      "demand": "visible",
+      "signals": [
+        {"id": "charger.mainsVoltage", "name": {"en": "Grid voltage", "fr": "Tension du réseau"}, "category": "charging", "unit": "V", "offset": 0, "length": 2, "scale": 0.5, "min": 0, "max": 300, "evidence": {"ze33": "published"}, "sources": ["ecu"]}
+      ]
+    },
+    {
+      "id": "bcb.223025.7kw",
+      "ecu": "bcb",
+      "send": "223025",
+      "layout": "bcb.7kw",
+      "minimumLength": 2,
+      "period": 3,
+      "demand": "visible",
+      "signals": [
+        {"id": "charger.mainsCurrent", "name": {"en": "Grid current", "fr": "Courant du réseau"}, "category": "charging", "unit": "A", "decimals": 1, "offset": 0, "length": 2, "scale": 0.1, "min": 0, "max": 100, "evidence": {"ze33": "published"}, "sources": ["ecu"]}
+      ]
+    },
+    {
+      "id": "bcb.22300D.7kw",
+      "ecu": "bcb",
+      "send": "22300D",
+      "layout": "bcb.7kw",
+      "minimumLength": 2,
+      "period": 15,
+      "demand": "visible",
+      "signals": [
+        {"id": "charger.frequency", "name": {"en": "Grid frequency", "fr": "Fréquence du réseau"}, "category": "charging", "unit": "Hz", "offset": 0, "length": 2, "min": 0, "max": 70, "evidence": {"ze33": "published"}, "sources": ["ecu"]}
+      ]
+    },
+    {
+      "id": "bcb.223019.7kw",
+      "ecu": "bcb",
+      "send": "223019",
+      "layout": "bcb.7kw",
+      "minimumLength": 2,
+      "period": 3,
+      "demand": "visible",
+      "signals": [
+        {"id": "charger.outputPower", "name": {"en": "Power into the battery", "fr": "Puissance vers la batterie"}, "category": "charging", "unit": "kW", "decimals": 2, "offset": 0, "length": 2, "scale": 0.0005, "min": 0, "max": 33, "evidence": {"ze33": "published"}, "sources": ["ecu"]}
+      ]
+    },
+    {
+      "id": "bcb.223013.7kw",
+      "ecu": "bcb",
+      "send": "223013",
+      "layout": "bcb.7kw",
+      "minimumLength": 2,
+      "period": 5,
+      "demand": "visible",
+      "signals": [
+        {"id": "charger.outputVoltage", "name": {"en": "Charger output voltage", "fr": "Tension de sortie du chargeur"}, "category": "charging", "unit": "V", "offset": 0, "length": 2, "scale": 0.1, "min": 0, "max": 600, "evidence": {"ze33": "published"}, "sources": ["ecu"]}
+      ]
+    },
+    {
+      "id": "bcb.223016.7kw",
+      "ecu": "bcb",
+      "send": "223016",
+      "layout": "bcb.7kw",
+      "minimumLength": 2,
+      "period": 3,
+      "demand": "visible",
+      "signals": [
+        {"id": "charger.outputCurrent", "name": {"en": "Charger output current", "fr": "Courant de sortie du chargeur"}, "category": "charging", "unit": "A", "decimals": 1, "offset": 0, "length": 2, "scale": 0.1, "min": 0, "max": 200, "evidence": {"ze33": "published"}, "sources": ["ecu"]}
+      ]
+    },
+    {
+      "id": "bcb.22301A.7kw",
+      "ecu": "bcb",
+      "send": "22301A",
+      "layout": "bcb.7kw",
+      "minimumLength": 1,
+      "period": 15,
+      "demand": "visible",
+      "signals": [
+        {"id": "charger.coolantIn", "name": {"en": "Charger coolant, inlet", "fr": "Refroidissement du chargeur, entrée"}, "category": "charging", "unit": "°C", "offset": 0, "length": 1, "add": -50, "invalidRaw": [255], "min": -50, "max": 150, "evidence": {"ze33": "published"}, "sources": ["ecu"]}
+      ]
+    },
+    {
+      "id": "bcb.22301B.7kw",
+      "ecu": "bcb",
+      "send": "22301B",
+      "layout": "bcb.7kw",
+      "minimumLength": 1,
+      "period": 15,
+      "demand": "visible",
+      "signals": [
+        {"id": "charger.coolantOut", "name": {"en": "Charger coolant, outlet", "fr": "Refroidissement du chargeur, sortie"}, "category": "charging", "unit": "°C", "offset": 0, "length": 1, "add": -50, "invalidRaw": [255], "min": -50, "max": 150, "evidence": {"ze33": "published"}, "sources": ["ecu"]}
+      ]
+    },
+    {
+      "id": "bcb.223005.7kw",
+      "ecu": "bcb",
+      "send": "223005",
+      "layout": "bcb.7kw",
+      "minimumLength": 1,
+      "period": 5,
+      "demand": "visible",
+      "signals": [
+        {"id": "charger.state", "name": {"en": "Charger state", "fr": "État du chargeur"}, "category": "charging", "kind": "state", "offset": 0, "length": 1, "states": {"0": {"en": "Unknown", "fr": "Inconnu"}, "1": {"en": "Off", "fr": "Éteint"}, "2": {"en": "Ready", "fr": "Prêt"}, "4": {"en": "Fault", "fr": "Défaut"}, "85": {"en": "Active", "fr": "Actif"}}, "evidence": {"ze33": "published"}, "sources": ["ecu"]}
+      ]
+    },
+    {
+      "id": "bcb.22503F.jb2",
+      "ecu": "bcb",
+      "send": "22503F",
+      "layout": "bcb.jb2",
+      "minimumLength": 2,
+      "period": 3,
+      "demand": "visible",
+      "signals": [
+        {"id": "charger.mainsVoltage", "name": {"en": "Grid voltage", "fr": "Tension du réseau"}, "category": "charging", "unit": "V", "offset": 0, "length": 2, "scale": 0.5, "min": 0, "max": 500, "evidence": {"ze33": "published"}, "sources": ["ecu"]}
+      ]
+    },
+    {
+      "id": "bcb.222001.jb2",
+      "ecu": "bcb",
+      "send": "222001",
+      "layout": "bcb.jb2",
+      "minimumLength": 2,
+      "period": 3,
+      "demand": "visible",
+      "signals": [
+        {"id": "charger.mainsCurrent", "name": {"en": "Grid current", "fr": "Courant du réseau"}, "category": "charging", "unit": "A", "decimals": 1, "offset": 0, "length": 2, "scale": 0.0625, "add": -200, "min": 0, "max": 100, "evidence": {"ze33": "published"}, "sources": ["ecu"]}
+      ]
+    },
+    {
+      "id": "bcb.225049.jb2",
+      "ecu": "bcb",
+      "send": "225049",
+      "layout": "bcb.jb2",
+      "minimumLength": 2,
+      "period": 15,
+      "demand": "visible",
+      "signals": [
+        {"id": "charger.frequency", "name": {"en": "Grid frequency", "fr": "Fréquence du réseau"}, "category": "charging", "unit": "Hz", "decimals": 1, "offset": 0, "length": 2, "scale": 0.0078125, "add": 10, "min": 10, "max": 70, "evidence": {"ze33": "published"}, "sources": ["ecu"]}
+      ]
+    },
+    {
+      "id": "bcb.22504A.jb2",
+      "ecu": "bcb",
+      "send": "22504A",
+      "layout": "bcb.jb2",
+      "minimumLength": 2,
+      "period": 3,
+      "demand": "visible",
+      "signals": [
+        {"id": "charger.mainsPower", "name": {"en": "Grid power measured by the charger", "fr": "Puissance réseau mesurée par le chargeur"}, "category": "charging", "unit": "kW", "decimals": 2, "offset": 0, "length": 2, "scale": 0.001, "add": -20, "min": -20, "max": 46, "evidence": {"ze33": "published"}, "sources": ["ecu"]}
+      ]
+    },
+    {
+      "id": "bcb.225063.jb2",
+      "ecu": "bcb",
+      "send": "225063",
+      "layout": "bcb.jb2",
+      "minimumLength": 1,
+      "period": 5,
+      "demand": "visible",
+      "signals": [
+        {"id": "charger.state", "name": {"en": "Charger state", "fr": "État du chargeur"}, "category": "charging", "kind": "state", "offset": 0, "length": 1, "states": {"0": {"en": "Starting", "fr": "Démarrage"}, "1": {"en": "Waiting", "fr": "En attente"}, "2": {"en": "Connecting to the grid", "fr": "Connexion au réseau"}, "3": {"en": "Checking the cable", "fr": "Contrôle du câble"}, "4": {"en": "Checking for leakage", "fr": "Contrôle des fuites"}, "5": {"en": "Preparing the charge", "fr": "Préparation de la charge"}, "6": {"en": "Charging", "fr": "En charge"}, "7": {"en": "Connected, no current", "fr": "Branché, sans courant"}, "8": {"en": "Charge finished", "fr": "Charge terminée"}, "9": {"en": "Disconnecting from the grid", "fr": "Déconnexion du réseau"}, "10": {"en": "Ready to sleep", "fr": "Prêt pour la veille"}, "11": {"en": "Emergency stop", "fr": "Arrêt d’urgence"}, "12": {"en": "Preparing after a fault", "fr": "Préparation après un défaut"}, "13": {"en": "Stopped by overcurrent protection", "fr": "Arrêt par protection de surintensité"}, "14": {"en": "Waiting for the grid switch", "fr": "Attente du contacteur réseau"}, "15": {"en": "Restarting", "fr": "Redémarrage"}, "16": {"en": "Charging not allowed", "fr": "Charge interdite"}}, "evidence": {"ze33": "published"}, "sources": ["ecu"]}
+      ]
+    },
+    {
+      "id": "bcb.225038.jb2",
+      "ecu": "bcb",
+      "send": "225038",
+      "layout": "bcb.jb2",
+      "minimumLength": 1,
+      "period": 15,
+      "demand": "visible",
+      "signals": [
+        {"id": "charger.lock", "name": {"en": "Cable lock", "fr": "Verrouillage du câble"}, "category": "charging", "kind": "state", "offset": 0, "length": 1, "bitOffset": 7, "bitLength": 1, "states": {"0": {"en": "Unlocked", "fr": "Déverrouillé"}, "1": {"en": "Locked", "fr": "Verrouillé"}}, "evidence": {"ze33": "published"}, "sources": ["ecu"]}
+      ]
+    },
+    {
+      "id": "bcb.225062.jb2",
+      "ecu": "bcb",
+      "send": "225062",
+      "layout": "bcb.jb2",
+      "minimumLength": 2,
+      "period": 30,
+      "demand": "visible",
+      "signals": [
+        {"id": "charger.earth", "name": {"en": "Earth resistance", "fr": "Résistance de terre"}, "category": "charging", "unit": "Ω", "offset": 0, "length": 2, "invalidRaw": [65535], "min": 0, "max": 65000, "evidence": {"ze33": "published"}, "sources": ["ecu"]}
+      ]
+    },
+    {
+      "id": "bcb.223105.gen1",
+      "ecu": "bcb",
+      "send": "223105",
+      "layout": "bcb.gen1",
+      "minimumLength": 1,
+      "period": 3,
+      "demand": "visible",
+      "signals": [
+        {"id": "charger.mainsCurrent", "name": {"en": "Grid current", "fr": "Courant du réseau"}, "category": "charging", "unit": "A", "decimals": 1, "offset": 0, "length": 1, "scale": 0.1, "min": 0, "max": 25, "evidence": {"ze22": "published"}, "sources": ["ecu"]}
+      ]
+    },
+    {
+      "id": "bcb.22310B.gen1",
+      "ecu": "bcb",
+      "send": "22310B",
+      "layout": "bcb.gen1",
+      "minimumLength": 1,
+      "period": 5,
+      "demand": "visible",
+      "signals": [
+        {"id": "charger.mainsVoltage", "name": {"en": "Grid voltage", "fr": "Tension du réseau"}, "category": "charging", "unit": "V", "offset": 0, "length": 1, "add": 40, "min": 41, "max": 295, "evidence": {"ze22": "published"}, "sources": ["ecu"]}
+      ]
+    },
+    {
+      "id": "bcb.223104.gen1",
+      "ecu": "bcb",
+      "send": "223104",
+      "layout": "bcb.gen1",
+      "minimumLength": 1,
+      "period": 15,
+      "demand": "visible",
+      "signals": [
+        {"id": "charger.coolantIn", "name": {"en": "Charger coolant", "fr": "Refroidissement du chargeur"}, "category": "charging", "unit": "°C", "offset": 0, "length": 1, "add": -40, "invalidRaw": [255], "min": -40, "max": 150, "evidence": {"ze22": "published"}, "sources": ["ecu"]}
+      ]
+    },
+    {
+      "id": "vccu.22602B",
+      "ecu": "vccu",
+      "send": "22602B",
+      "minimumLength": 2,
+      "period": 3,
+      "demand": "visible",
+      "signals": [
+        {"id": "chargeControl.mainsPower", "name": {"en": "Grid power seen by the charge controller", "fr": "Puissance réseau vue par le contrôleur de charge"}, "category": "charging", "unit": "kW", "decimals": 2, "offset": 0, "length": 2, "scale": 0.001, "invalidRaw": [65535], "min": 0, "max": 50, "evidence": {"ze33": "published"}, "sources": ["ecu"]}
+      ]
+    },
+    {
+      "id": "vccu.22603B",
+      "ecu": "vccu",
+      "send": "22603B",
+      "minimumLength": 2,
+      "period": 10,
+      "demand": "visible",
+      "signals": [
+        {"id": "chargeControl.availableCurrent", "name": {"en": "Current offered by the charging point", "fr": "Courant proposé par la borne"}, "category": "charging", "unit": "A", "offset": 0, "length": 2, "scale": 0.25, "add": -8192, "min": 0, "max": 100, "evidence": {"ze33": "published"}, "sources": ["ecu"]}
+      ]
+    },
+    {
+      "id": "vccu.226034",
+      "ecu": "vccu",
+      "send": "226034",
+      "minimumLength": 1,
+      "period": 15,
+      "demand": "visible",
+      "signals": [
+        {"id": "chargeControl.lock", "name": {"en": "Cable lock", "fr": "Verrouillage du câble"}, "category": "charging", "kind": "state", "offset": 0, "length": 1, "bitOffset": 7, "bitLength": 1, "states": {"0": {"en": "Unlocked", "fr": "Déverrouillé"}, "1": {"en": "Locked", "fr": "Verrouillé"}}, "evidence": {"ze33": "published"}, "sources": ["ecu"]}
+      ]
+    }
+  ],
+  "broadcasts": [
+    {
+      "id": "frame.654",
+      "frame": "654",
+      "minimumLength": 8,
+      "period": 20,
+      "demand": "always",
+      "signals": [
+        {"id": "charge.timeLeft", "name": {"en": "Time to a full charge", "fr": "Temps avant charge complète"}, "category": "charging", "unit": "min", "offset": 4, "length": 2, "bitOffset": 0, "bitLength": 10, "invalidRaw": [0, 1023], "min": 1, "max": 900, "evidence": {"ze22": "confirmed", "ze33": "published"}, "sources": ["kzs", "ecu"]},
+        {"id": "trip.meanConsumption", "name": {"en": "Average trip consumption", "fr": "Consommation moyenne du trajet"}, "category": "driving", "unit": "kWh/100 km", "decimals": 1, "offset": 6, "length": 2, "bitOffset": 4, "bitLength": 10, "scale": 0.1, "invalidRaw": [1023], "min": 0, "max": 89.9, "evidence": {"ze22": "confirmed", "ze33": "published"}, "sources": ["kzs", "ecu"]},
+        {"id": "vehicle.dashboardSoc", "name": {"en": "Charge shown on the dashboard", "fr": "Charge affichée au tableau de bord"}, "category": "battery", "unit": "%", "offset": 3, "length": 1, "bitOffset": 1, "bitLength": 7, "invalidRaw": [127], "min": 0, "max": 100, "evidence": {"ze22": "confirmed", "ze33": "published"}, "sources": ["kzs", "ecu"]}
+      ]
+    },
+    {
+      "id": "frame.65B",
+      "frame": "65B",
+      "minimumLength": 6,
+      "period": 20,
+      "demand": "visible",
+      "signals": [
+        {"id": "charge.status", "name": {"en": "Charge status", "fr": "État de la charge"}, "category": "charging", "kind": "state", "offset": 5, "length": 1, "bitOffset": 1, "bitLength": 3, "states": {"0": {"en": "No charge", "fr": "Pas de charge"}, "1": {"en": "Waiting for the scheduled time", "fr": "Attente de l’heure programmée"}, "2": {"en": "Finished", "fr": "Terminée"}, "3": {"en": "In progress", "fr": "En cours"}, "4": {"en": "Failed", "fr": "Échec"}, "5": {"en": "Waiting for current", "fr": "Attente du courant"}, "6": {"en": "Charging flap open", "fr": "Trappe de charge ouverte"}, "7": {"en": "Unknown", "fr": "Inconnu"}}, "evidence": {"ze22": "published", "ze33": "published"}, "sources": ["ecu"]}
+      ]
+    },
+    {
+      "id": "frame.42E",
+      "frame": "42E",
+      "minimumLength": 8,
+      "period": 20,
+      "demand": "visible",
+      "signals": [
+        {"id": "charge.pilotCurrent", "name": {"en": "Current allowed by the charging point", "fr": "Courant autorisé par la borne"}, "category": "charging", "unit": "A", "offset": 4, "length": 2, "bitOffset": 6, "bitLength": 6, "evidence": {"ze22": "seen", "ze33": "published"}, "sources": ["kzs", "ecu"]}
+      ]
+    },
+    {
+      "id": "frame.637",
+      "frame": "637",
+      "minimumLength": 5,
+      "period": 30,
+      "demand": "visible",
+      "signals": [
+        {"id": "trip.recovered", "name": {"en": "Energy recovered on this trip", "fr": "Énergie récupérée sur ce trajet"}, "category": "driving", "unit": "kWh", "decimals": 1, "offset": 1, "length": 2, "bitOffset": 2, "bitLength": 10, "scale": 0.1, "invalidRaw": [1023], "min": 0, "max": 102, "evidence": {"ze22": "published", "ze33": "published"}, "sources": ["ecu"]},
+        {"id": "trip.accessories", "name": {"en": "Energy for heating and accessories", "fr": "Énergie pour le chauffage et les accessoires"}, "category": "driving", "unit": "kWh", "decimals": 1, "offset": 2, "length": 2, "bitOffset": 4, "bitLength": 10, "scale": 0.1, "invalidRaw": [1023], "min": 0, "max": 102, "evidence": {"ze22": "published", "ze33": "published"}, "sources": ["ecu"]}
+      ]
+    }
+  ],
+  "identification": {
+    "send": "2180",
+    "minimumLength": 20,
+    "fields": [
+      {"id": "partNumber", "offset": 0, "length": 5, "format": "ascii"},
+      {"id": "supplier", "offset": 6, "length": 3, "format": "ascii"},
+      {"id": "hardware", "offset": 9, "length": 5, "format": "ascii"},
+      {"id": "software", "offset": 14, "length": 2, "format": "hex"},
+      {"id": "version", "offset": 16, "length": 2, "format": "hex"},
+      {"id": "calibration", "offset": 18, "length": 2, "format": "hex"}
+    ],
+    "sources": ["kzs", "ecu"]
+  },
+  "clearFaults": {"checks": [{"signal": "vehicle.speed", "equals": 0}, {"signal": "charge.mode", "equals": 0}, {"signal": "vehicle.gear", "oneOf": [1, 3]}], "sources": ["ecu"]},
+  "faultNames": {
+    "sources": ["ecu"],
+    "entries": [
+      {"ecu": "lbc", "layout": "lbc.lg", "code": "0A0A", "name": {"en": "High-voltage interlock loop open", "fr": "Boucle de sécurité haute tension ouverte"}, "highVoltage": true},
+      {"ecu": "lbc", "layout": "lbc.lg", "code": "0A0D", "name": {"en": "Service plug interlock", "fr": "Sécurité de la prise de service"}, "highVoltage": true},
+      {"ecu": "lbc", "layout": "lbc.lg", "code": "0A1F", "name": {"en": "Battery computer", "fr": "Calculateur de batterie"}},
+      {"ecu": "lbc", "layout": "lbc.lg", "code": "3020", "name": {"en": "Internal battery network", "fr": "Réseau interne de la batterie"}},
+      {"ecu": "lbc", "layout": "lbc.lg", "code": "3062", "name": {"en": "Cell balancing circuit", "fr": "Circuit d’équilibrage des cellules"}, "highVoltage": true},
+      {"ecu": "lbc", "layout": "lbc.lg", "code": "3063", "name": {"en": "Cell voltage measurement", "fr": "Mesure de tension des cellules"}, "highVoltage": true},
+      {"ecu": "lbc", "layout": "lbc.lg", "code": "3064", "name": {"en": "Second protection circuit", "fr": "Deuxième circuit de protection"}, "highVoltage": true},
+      {"ecu": "lbc", "layout": "lbc.lg", "from": "308B", "to": "3096", "firstNumber": 1, "name": {"en": "Cell measurement wiring, chip {n}", "fr": "Câblage de mesure des cellules, puce {n}"}, "highVoltage": true},
+      {"ecu": "lbc", "layout": "lbc.lg", "code": "30F4", "name": {"en": "Battery voltage out of range", "fr": "Tension de la batterie hors plage"}, "highVoltage": true},
+      {"ecu": "lbc", "layout": "lbc.lg", "code": "30F5", "name": {"en": "Battery voltage measurement", "fr": "Mesure de tension de la batterie"}, "highVoltage": true},
+      {"ecu": "lbc", "layout": "lbc.lg", "code": "30FC", "name": {"en": "Battery overcurrent", "fr": "Surintensité de la batterie"}, "highVoltage": true},
+      {"ecu": "lbc", "layout": "lbc.lg", "code": "30FE", "name": {"en": "12 V supply of the battery computer", "fr": "Alimentation 12 V du calculateur de batterie"}},
+      {"ecu": "lbc", "layout": "lbc.lg", "code": "3300", "name": {"en": "Battery overvoltage", "fr": "Surtension de la batterie"}, "highVoltage": true},
+      {"ecu": "lbc", "layout": "lbc.lg", "from": "3302", "to": "3319", "firstNumber": 1, "name": {"en": "Cell overvoltage, module {n}", "fr": "Surtension de cellule, module {n}"}, "highVoltage": true},
+      {"ecu": "lbc", "layout": "lbc.lg", "code": "3332", "name": {"en": "Cell overvoltage, second detection", "fr": "Surtension de cellule, deuxième détection"}, "highVoltage": true},
+      {"ecu": "lbc", "layout": "lbc.lg", "code": "3373", "name": {"en": "Battery undervoltage", "fr": "Sous-tension de la batterie"}, "highVoltage": true},
+      {"ecu": "lbc", "layout": "lbc.lg", "from": "3375", "to": "338C", "firstNumber": 1, "name": {"en": "Cell undervoltage, module {n}", "fr": "Sous-tension de cellule, module {n}"}, "highVoltage": true},
+      {"ecu": "lbc", "layout": "lbc.lg", "code": "33B1", "name": {"en": "Several temperature sensors, 1 to 12", "fr": "Plusieurs capteurs de température, 1 à 12"}},
+      {"ecu": "lbc", "layout": "lbc.lg", "code": "33B2", "name": {"en": "Several temperature sensors, 13 to 24", "fr": "Plusieurs capteurs de température, 13 à 24"}},
+      {"ecu": "lbc", "layout": "lbc.lg", "from": "33C0", "to": "33CB", "firstNumber": 13, "name": {"en": "Temperature sensor {n}", "fr": "Capteur de température {n}"}},
+      {"ecu": "lbc", "layout": "lbc.lg", "from": "33D0", "to": "33D3", "firstNumber": 9, "name": {"en": "Temperature sensor {n}", "fr": "Capteur de température {n}"}},
+      {"ecu": "lbc", "layout": "lbc.lg", "code": "33D4", "name": {"en": "Battery wear, power too low", "fr": "Usure de la batterie, puissance trop faible"}, "highVoltage": true},
+      {"ecu": "lbc", "layout": "lbc.lg", "code": "33D5", "name": {"en": "Current sensor offset", "fr": "Décalage du capteur de courant"}},
+      {"ecu": "lbc", "layout": "lbc.lg", "code": "33D6", "name": {"en": "Current sensor supply", "fr": "Alimentation du capteur de courant"}},
+      {"ecu": "lbc", "layout": "lbc.lg", "code": "33D7", "name": {"en": "Temperature sensor 1", "fr": "Capteur de température 1"}},
+      {"ecu": "lbc", "layout": "lbc.lg", "code": "33D9", "name": {"en": "Temperature sensor 2", "fr": "Capteur de température 2"}},
+      {"ecu": "lbc", "layout": "lbc.lg", "code": "33DB", "name": {"en": "Temperature sensor 3", "fr": "Capteur de température 3"}},
+      {"ecu": "lbc", "layout": "lbc.lg", "code": "33DD", "name": {"en": "Temperature sensor 4", "fr": "Capteur de température 4"}},
+      {"ecu": "lbc", "layout": "lbc.lg", "code": "33D8", "name": {"en": "Temperature sensor 5", "fr": "Capteur de température 5"}},
+      {"ecu": "lbc", "layout": "lbc.lg", "code": "33DA", "name": {"en": "Temperature sensor 6", "fr": "Capteur de température 6"}},
+      {"ecu": "lbc", "layout": "lbc.lg", "code": "33DC", "name": {"en": "Temperature sensor 7", "fr": "Capteur de température 7"}},
+      {"ecu": "lbc", "layout": "lbc.lg", "code": "33DE", "name": {"en": "Temperature sensor 8", "fr": "Capteur de température 8"}},
+      {"ecu": "lbc", "layout": "lbc.lg", "code": "33E1", "name": {"en": "Insulation measurement circuit", "fr": "Circuit de mesure de l’isolement"}, "highVoltage": true},
+      {"ecu": "lbc", "layout": "lbc.lg", "code": "33E2", "name": {"en": "Battery too hot", "fr": "Batterie trop chaude"}, "highVoltage": true},
+      {"ecu": "lbc", "layout": "lbc.lg", "code": "33E3", "name": {"en": "Battery too cold", "fr": "Batterie trop froide"}},
+      {"ecu": "lbc", "layout": "lbc.lg", "code": "33E6", "name": {"en": "Battery out of balance", "fr": "Batterie déséquilibrée"}, "highVoltage": true},
+      {"ecu": "lbc", "layout": "lbc.lg", "code": "33ED", "name": {"en": "Bus bar fixing", "fr": "Fixation d’une barre de connexion"}, "highVoltage": true},
+      {"ecu": "lbc", "layout": "lbc.lg", "code": "D000", "name": {"en": "No communication with the van", "fr": "Pas de communication avec le van"}},
+      {"ecu": "lbc", "layout": "lbc.aesc", "code": "0A0D", "name": {"en": "Service plug interlock", "fr": "Sécurité de la prise de service"}, "highVoltage": true},
+      {"ecu": "lbc", "layout": "lbc.aesc", "code": "0A1F", "name": {"en": "Battery computer", "fr": "Calculateur de batterie"}},
+      {"ecu": "lbc", "layout": "lbc.aesc", "from": "3021", "to": "3023", "firstNumber": 1, "name": {"en": "Cell controller, check {n}", "fr": "Contrôleur de cellules, contrôle {n}"}, "highVoltage": true},
+      {"ecu": "lbc", "layout": "lbc.aesc", "code": "3030", "name": {"en": "Internal battery network", "fr": "Réseau interne de la batterie"}},
+      {"ecu": "lbc", "layout": "lbc.aesc", "from": "3031", "to": "3048", "firstNumber": 1, "name": {"en": "Cell controller communication, chip {n}", "fr": "Communication du contrôleur de cellules, puce {n}"}},
+      {"ecu": "lbc", "layout": "lbc.aesc", "from": "3049", "to": "3060", "firstNumber": 1, "name": {"en": "Cell measurement, chip {n}", "fr": "Mesure des cellules, puce {n}"}, "highVoltage": true},
+      {"ecu": "lbc", "layout": "lbc.aesc", "code": "3061", "name": {"en": "Over-voltage and under-voltage detector", "fr": "Détecteur de surtension et de sous-tension"}, "highVoltage": true},
+      {"ecu": "lbc", "layout": "lbc.aesc", "code": "3062", "name": {"en": "Cell balancing switch", "fr": "Interrupteur d’équilibrage des cellules"}, "highVoltage": true},
+      {"ecu": "lbc", "layout": "lbc.aesc", "from": "308B", "to": "309F", "firstNumber": 1, "name": {"en": "Cell measurement wiring, chip {n}", "fr": "Câblage de mesure des cellules, puce {n}"}, "highVoltage": true},
+      {"ecu": "lbc", "layout": "lbc.aesc", "code": "33D4", "name": {"en": "Battery wear, internal resistance too high", "fr": "Usure de la batterie, résistance interne trop élevée"}, "highVoltage": true},
+      {"ecu": "evc", "code": "0010", "name": {"en": "Brake light relay", "fr": "Relais des feux stop"}},
+      {"ecu": "evc", "code": "0011", "name": {"en": "Reversing light relay", "fr": "Relais des feux de recul"}},
+      {"ecu": "evc", "code": "0020", "name": {"en": "Brake vacuum sensor", "fr": "Capteur de dépression de freinage"}},
+      {"ecu": "evc", "code": "0021", "name": {"en": "Second brake vacuum sensor", "fr": "Deuxième capteur de dépression de freinage"}},
+      {"ecu": "evc", "code": "0022", "name": {"en": "Brake assistance", "fr": "Assistance au freinage"}},
+      {"ecu": "evc", "code": "0023", "name": {"en": "Brake vacuum pump", "fr": "Pompe à vide de freinage"}},
+      {"ecu": "evc", "code": "0024", "name": {"en": "Vacuum pump supply", "fr": "Alimentation de la pompe à vide"}},
+      {"ecu": "evc", "code": "0062", "name": {"en": "Charging flap position", "fr": "Position de la trappe de charge"}},
+      {"ecu": "evc", "code": "0063", "name": {"en": "Charging flap release", "fr": "Déverrouillage de la trappe de charge"}},
+      {"ecu": "evc", "code": "0070", "name": {"en": "Gear lever lock", "fr": "Blocage du levier de vitesse"}},
+      {"ecu": "evc", "code": "0071", "name": {"en": "Gear lever", "fr": "Levier de vitesse"}},
+      {"ecu": "evc", "code": "0072", "name": {"en": "Gear lever sensor, track 1", "fr": "Capteur du levier, piste 1"}},
+      {"ecu": "evc", "code": "0073", "name": {"en": "Gear lever sensor, track 2", "fr": "Capteur du levier, piste 2"}},
+      {"ecu": "evc", "code": "0080", "name": {"en": "Charging point", "fr": "Borne de charge"}},
+      {"ecu": "evc", "code": "0081", "name": {"en": "Charging plug release", "fr": "Déverrouillage de la prise de charge"}},
+      {"ecu": "evc", "code": "0090", "name": {"en": "Eco mode switch", "fr": "Commande du mode Éco"}},
+      {"ecu": "evc", "from": "0101", "to": "0104", "firstNumber": 1, "name": {"en": "Electric heater {n}", "fr": "Résistance chauffante {n}"}, "highVoltage": true},
+      {"ecu": "evc", "code": "0105", "name": {"en": "Cabin electric heater", "fr": "Chauffage électrique de l’habitacle"}, "highVoltage": true},
+      {"ecu": "evc", "code": "0106", "name": {"en": "Heating water temperature sensor", "fr": "Capteur de température de l’eau de chauffage"}},
+      {"ecu": "evc", "code": "0130", "name": {"en": "Cabin fan relay", "fr": "Relais du ventilateur d’habitacle"}},
+      {"ecu": "evc", "code": "0140", "name": {"en": "Heating water pump feedback", "fr": "Retour de la pompe à eau de chauffage"}},
+      {"ecu": "evc", "code": "0141", "name": {"en": "Heating water pump", "fr": "Pompe à eau de chauffage"}},
+      {"ecu": "evc", "code": "0150", "name": {"en": "High-voltage supply of the air conditioning", "fr": "Alimentation haute tension de la climatisation"}, "highVoltage": true},
+      {"ecu": "evc", "code": "0151", "name": {"en": "Low-voltage supply of the air conditioning", "fr": "Alimentation basse tension de la climatisation"}},
+      {"ecu": "evc", "code": "0152", "name": {"en": "Air-conditioning computer", "fr": "Calculateur de climatisation"}},
+      {"ecu": "evc", "code": "0153", "name": {"en": "Air-conditioning inverter", "fr": "Onduleur de climatisation"}, "highVoltage": true},
+      {"ecu": "evc", "code": "0154", "name": {"en": "Air-conditioning motor", "fr": "Moteur de climatisation"}, "highVoltage": true},
+      {"ecu": "evc", "code": "0156", "name": {"en": "Evaporator sensor", "fr": "Capteur de l’évaporateur"}},
+      {"ecu": "evc", "code": "0171", "name": {"en": "Cooling fan motor", "fr": "Moteur du ventilateur de refroidissement"}},
+      {"ecu": "evc", "code": "0180", "name": {"en": "Battery heating and cooling", "fr": "Chauffage et refroidissement de la batterie"}},
+      {"ecu": "evc", "code": "0225", "name": {"en": "Accelerator sensor, track 1", "fr": "Capteur d’accélérateur, piste 1"}},
+      {"ecu": "evc", "code": "0226", "name": {"en": "Accelerator sensor", "fr": "Capteur d’accélérateur"}},
+      {"ecu": "evc", "code": "2120", "name": {"en": "Accelerator sensor, track 2", "fr": "Capteur d’accélérateur, piste 2"}},
+      {"ecu": "evc", "code": "0301", "name": {"en": "Communication with the fuse unit", "fr": "Communication avec le boîtier fusibles"}},
+      {"ecu": "evc", "code": "0302", "name": {"en": "Communication with the air conditioning", "fr": "Communication avec la climatisation"}},
+      {"ecu": "evc", "code": "0303", "name": {"en": "Motor controller", "fr": "Calculateur moteur"}},
+      {"ecu": "evc", "code": "0304", "name": {"en": "Communication with the inverter", "fr": "Communication avec l’onduleur"}},
+      {"ecu": "evc", "code": "0305", "name": {"en": "Communication with the battery", "fr": "Communication avec la batterie"}},
+      {"ecu": "evc", "code": "0306", "name": {"en": "Communication with the charger", "fr": "Communication avec le chargeur"}},
+      {"ecu": "evc", "code": "0404", "name": {"en": "12 V converter reports a fault", "fr": "Le convertisseur 12 V signale un défaut"}},
+      {"ecu": "evc", "code": "0405", "name": {"en": "12 V converter", "fr": "Convertisseur 12 V"}},
+      {"ecu": "evc", "code": "0406", "name": {"en": "Motor inverter reports a fault", "fr": "L’onduleur du moteur signale un défaut"}, "highVoltage": true},
+      {"ecu": "evc", "code": "0411", "name": {"en": "Charger reports a fault", "fr": "Le chargeur signale un défaut"}},
+      {"ecu": "evc", "code": "0412", "name": {"en": "Charger, high-voltage side", "fr": "Chargeur, côté haute tension"}, "highVoltage": true},
+      {"ecu": "evc", "code": "0413", "name": {"en": "Charger, grid side", "fr": "Chargeur, côté réseau"}},
+      {"ecu": "evc", "code": "0414", "name": {"en": "High-voltage network", "fr": "Réseau haute tension"}, "highVoltage": true},
+      {"ecu": "evc", "code": "0415", "name": {"en": "Inverter safety monitoring", "fr": "Surveillance de sécurité de l’onduleur"}, "highVoltage": true},
+      {"ecu": "evc", "code": "0420", "name": {"en": "Battery computer reports a fault", "fr": "Le calculateur de batterie signale un défaut"}, "highVoltage": true},
+      {"ecu": "evc", "code": "042F", "name": {"en": "Junction box interlock", "fr": "Sécurité du boîtier de jonction"}, "highVoltage": true},
+      {"ecu": "evc", "code": "0430", "name": {"en": "Heating and cooling interlock", "fr": "Sécurité du chauffage et de la climatisation"}, "highVoltage": true},
+      {"ecu": "evc", "code": "0431", "name": {"en": "Charging interlock", "fr": "Sécurité de la charge"}, "highVoltage": true},
+      {"ecu": "evc", "code": "0432", "name": {"en": "Drive interlock", "fr": "Sécurité de la chaîne de traction"}, "highVoltage": true},
+      {"ecu": "evc", "code": "0433", "name": {"en": "Electric heater interlock", "fr": "Sécurité du chauffage électrique"}, "highVoltage": true},
+      {"ecu": "evc", "code": "0434", "name": {"en": "Air-conditioning interlock", "fr": "Sécurité de la climatisation"}, "highVoltage": true},
+      {"ecu": "evc", "code": "0435", "name": {"en": "Interlock sensor", "fr": "Capteur de sécurité haute tension"}, "highVoltage": true},
+      {"ecu": "evc", "code": "043F", "name": {"en": "Interlock monitoring", "fr": "Surveillance des sécurités haute tension"}, "highVoltage": true},
+      {"ecu": "evc", "code": "0440", "name": {"en": "High-voltage insulation", "fr": "Isolement haute tension"}, "highVoltage": true},
+      {"ecu": "evc", "code": "0441", "name": {"en": "Insulation sensor", "fr": "Capteur d’isolement"}, "highVoltage": true},
+      {"ecu": "evc", "code": "0442", "name": {"en": "Motor insulation", "fr": "Isolement du moteur"}, "highVoltage": true},
+      {"ecu": "evc", "code": "0443", "name": {"en": "Air-conditioning insulation", "fr": "Isolement de la climatisation"}, "highVoltage": true},
+      {"ecu": "evc", "code": "0450", "name": {"en": "Main relay", "fr": "Relais principal"}},
+      {"ecu": "evc", "code": "0460", "name": {"en": "Coolant temperature sensor", "fr": "Capteur de température du liquide de refroidissement"}},
+      {"ecu": "evc", "code": "0461", "name": {"en": "Cooling valve 1", "fr": "Vanne de refroidissement 1"}},
+      {"ecu": "evc", "code": "0472", "name": {"en": "Cooling valve 2", "fr": "Vanne de refroidissement 2"}},
+      {"ecu": "evc", "code": "0462", "name": {"en": "Driving coolant pump feedback", "fr": "Retour de la pompe de refroidissement en roulage"}},
+      {"ecu": "evc", "code": "0463", "name": {"en": "Driving coolant pump", "fr": "Pompe de refroidissement en roulage"}},
+      {"ecu": "evc", "code": "0464", "name": {"en": "Charging coolant pump feedback", "fr": "Retour de la pompe de refroidissement en charge"}},
+      {"ecu": "evc", "code": "0465", "name": {"en": "Charging coolant pump", "fr": "Pompe de refroidissement en charge"}},
+      {"ecu": "evc", "code": "0467", "name": {"en": "Heat pump unit", "fr": "Boîtier de pompe à chaleur"}},
+      {"ecu": "evc", "code": "0473", "name": {"en": "Heat pump temperature sensor 1", "fr": "Capteur de température 1 de la pompe à chaleur"}},
+      {"ecu": "evc", "code": "0474", "name": {"en": "Heat pump temperature sensor 2", "fr": "Capteur de température 2 de la pompe à chaleur"}},
+      {"ecu": "evc", "code": "0475", "name": {"en": "Heat pump valve 1", "fr": "Vanne 1 de la pompe à chaleur"}},
+      {"ecu": "evc", "code": "0476", "name": {"en": "Heat pump valve 2", "fr": "Vanne 2 de la pompe à chaleur"}},
+      {"ecu": "evc", "code": "0470", "name": {"en": "High-voltage sensor", "fr": "Capteur de haute tension"}, "highVoltage": true},
+      {"ecu": "evc", "code": "0471", "name": {"en": "High-voltage battery", "fr": "Batterie haute tension"}, "highVoltage": true},
+      {"ecu": "evc", "code": "0480", "name": {"en": "Battery contactor A", "fr": "Contacteur de batterie A"}, "highVoltage": true},
+      {"ecu": "evc", "code": "0481", "name": {"en": "Battery contactor P2", "fr": "Contacteur de batterie P2"}, "highVoltage": true},
+      {"ecu": "evc", "code": "0482", "name": {"en": "Battery contactor P1", "fr": "Contacteur de batterie P1"}, "highVoltage": true},
+      {"ecu": "evc", "code": "0483", "name": {"en": "Battery contactor A or P1", "fr": "Contacteur de batterie A ou P1"}, "highVoltage": true},
+      {"ecu": "evc", "code": "0485", "name": {"en": "Battery contactor A or P2", "fr": "Contacteur de batterie A ou P2"}, "highVoltage": true},
+      {"ecu": "evc", "code": "0486", "name": {"en": "Battery contactor P1 or P2", "fr": "Contacteur de batterie P1 ou P2"}, "highVoltage": true},
+      {"ecu": "evc", "code": "0490", "name": {"en": "Battery lock", "fr": "Verrouillage de la batterie"}, "highVoltage": true},
+      {"ecu": "evc", "code": "04A0", "name": {"en": "State of charge error while charging", "fr": "Erreur d’état de charge pendant la charge"}},
+      {"ecu": "evc", "code": "04B1", "name": {"en": "Charging power reduced by temperature", "fr": "Puissance de charge réduite par la température"}},
+      {"ecu": "evc", "code": "04B2", "name": {"en": "Charging socket temperature sensor", "fr": "Capteur de température de la prise de charge"}},
+      {"ecu": "evc", "code": "04B3", "name": {"en": "High consumption on the 12 V network", "fr": "Consommation élevée sur le réseau 12 V"}},
+      {"ecu": "evc", "code": "0500", "name": {"en": "Van did not sleep, 12 V battery discharged", "fr": "Le van ne s’est pas mis en veille, batterie 12 V déchargée"}},
+      {"ecu": "evc", "code": "0502", "name": {"en": "Battery temperature sensors", "fr": "Capteurs de température de la batterie"}},
+      {"ecu": "evc", "code": "0504", "name": {"en": "Brake pedal", "fr": "Pédale de frein"}},
+      {"ecu": "evc", "code": "0510", "name": {"en": "12 V battery condition", "fr": "État de la batterie 12 V"}},
+      {"ecu": "evc", "code": "0511", "name": {"en": "12 V battery current sensor", "fr": "Capteur de courant de la batterie 12 V"}},
+      {"ecu": "evc", "code": "0530", "name": {"en": "Refrigerant pressure sensor", "fr": "Capteur de pression du fluide frigorigène"}},
+      {"ecu": "evc", "code": "0560", "name": {"en": "12 V battery voltage", "fr": "Tension de la batterie 12 V"}},
+      {"ecu": "evc", "code": "0571", "name": {"en": "Brake pedal switch, closed contact", "fr": "Contacteur de frein, contact fermé"}},
+      {"ecu": "evc", "code": "0703", "name": {"en": "Brake pedal switch, open contact", "fr": "Contacteur de frein, contact ouvert"}},
+      {"ecu": "evc", "code": "0564", "name": {"en": "Cruise control buttons", "fr": "Boutons du régulateur"}},
+      {"ecu": "evc", "code": "0575", "name": {"en": "Cruise control switch", "fr": "Commande du régulateur"}},
+      {"ecu": "evc", "code": "0601", "name": {"en": "Motor output", "fr": "Fonctionnement du moteur électrique"}},
+      {"ecu": "evc", "code": "0606", "name": {"en": "Motor controller processor", "fr": "Processeur du calculateur moteur"}},
+      {"ecu": "evc", "code": "060A", "name": {"en": "Motor controller restart", "fr": "Redémarrage du calculateur moteur"}},
+      {"ecu": "evc", "code": "060B", "name": {"en": "Motor controller measurement", "fr": "Mesure du calculateur moteur"}},
+      {"ecu": "evc", "code": "C103", "name": {"en": "Communication with the gear lever", "fr": "Communication avec le levier de vitesse"}},
+      {"ecu": "evc", "code": "C121", "name": {"en": "Safety communication with the brakes", "fr": "Communication de sécurité avec le freinage"}},
+      {"ecu": "evc", "code": "C122", "name": {"en": "Communication with the brakes", "fr": "Communication avec le freinage"}},
+      {"ecu": "evc", "code": "C140", "name": {"en": "Communication with the body computer", "fr": "Communication avec l’unité centrale habitacle"}},
+      {"ecu": "evc", "code": "C155", "name": {"en": "Communication with the dashboard", "fr": "Communication avec le tableau de bord"}},
+      {"ecu": "evc", "code": "C164", "name": {"en": "Communication with the climate computer", "fr": "Communication avec le calculateur de climatisation"}},
+      {"ecu": "evc", "code": "C198", "name": {"en": "Communication with the connectivity unit", "fr": "Communication avec le boîtier télématique"}},
+      {"ecu": "evc", "code": "C415", "name": {"en": "Invalid data from the brakes", "fr": "Données invalides du freinage"}},
+      {"ecu": "bcb", "layout": "bcb.7kw", "code": "0652", "name": {"en": "High-voltage interlock", "fr": "Sécurité haute tension"}, "highVoltage": true},
+      {"ecu": "bcb", "layout": "bcb.7kw", "code": "0653", "name": {"en": "Grid side interlock", "fr": "Sécurité côté réseau"}, "highVoltage": true},
+      {"ecu": "bcb", "layout": "bcb.7kw", "code": "0655", "name": {"en": "Coolant temperature", "fr": "Température du liquide de refroidissement"}},
+      {"ecu": "bcb", "layout": "bcb.7kw", "code": "0656", "name": {"en": "Transformer temperature", "fr": "Température du transformateur"}},
+      {"ecu": "bcb", "layout": "bcb.7kw", "code": "0658", "name": {"en": "Input power stage", "fr": "Étage de puissance d’entrée"}, "highVoltage": true},
+      {"ecu": "bcb", "layout": "bcb.7kw", "code": "0659", "name": {"en": "Output power stage", "fr": "Étage de puissance de sortie"}, "highVoltage": true},
+      {"ecu": "bcb", "layout": "bcb.7kw", "code": "065A", "name": {"en": "Rectifier", "fr": "Redresseur"}, "highVoltage": true},
+      {"ecu": "bcb", "layout": "bcb.7kw", "code": "065B", "name": {"en": "Vehicle network", "fr": "Réseau du véhicule"}},
+      {"ecu": "bcb", "layout": "bcb.7kw", "code": "065C", "name": {"en": "Communication with the charge controller", "fr": "Communication avec le contrôleur de charge"}},
+      {"ecu": "bcb", "layout": "bcb.7kw", "code": "065D", "name": {"en": "12 V supply", "fr": "Alimentation 12 V"}},
+      {"ecu": "bcb", "layout": "bcb.7kw", "code": "065E", "name": {"en": "Communication with the battery", "fr": "Communication avec la batterie"}},
+      {"ecu": "bcb", "layout": "bcb.7kw", "code": "066D", "name": {"en": "Grid input", "fr": "Entrée réseau"}, "highVoltage": true},
+      {"ecu": "bcb", "layout": "bcb.7kw", "code": "066E", "name": {"en": "High-voltage output", "fr": "Sortie haute tension"}, "highVoltage": true},
+      {"ecu": "bcb", "layout": "bcb.7kw", "code": "066F", "name": {"en": "Charging unit", "fr": "Unité de charge"}, "highVoltage": true},
+      {"ecu": "bcb", "layout": "bcb.jb2", "code": "0436", "name": {"en": "Junction box cover interlock", "fr": "Sécurité du couvercle du boîtier de jonction"}, "highVoltage": true},
+      {"ecu": "bcb", "layout": "bcb.jb2", "code": "0437", "name": {"en": "Battery interlock", "fr": "Sécurité de la batterie"}, "highVoltage": true},
+      {"ecu": "bcb", "layout": "bcb.jb2", "code": "0438", "name": {"en": "Charging socket interlock", "fr": "Sécurité de la prise de charge"}, "highVoltage": true},
+      {"ecu": "bcb", "layout": "bcb.jb2", "code": "0439", "name": {"en": "Inverter interlock", "fr": "Sécurité de l’onduleur"}, "highVoltage": true},
+      {"ecu": "bcb", "layout": "bcb.jb2", "code": "0466", "name": {"en": "Coolant temperature sensor", "fr": "Capteur de température du liquide de refroidissement"}},
+      {"ecu": "bcb", "layout": "bcb.jb2", "code": "046F", "name": {"en": "Coolant temperature", "fr": "Température du liquide de refroidissement"}},
+      {"ecu": "bcb", "layout": "bcb.jb2", "code": "0602", "name": {"en": "Charge stopped", "fr": "Arrêt de la charge"}},
+      {"ecu": "bcb", "layout": "bcb.jb2", "code": "0613", "name": {"en": "Charging efficiency", "fr": "Rendement de la charge"}},
+      {"ecu": "bcb", "layout": "bcb.jb2", "code": "0640", "name": {"en": "Grid recognition", "fr": "Reconnaissance du réseau"}},
+      {"ecu": "bcb", "layout": "bcb.jb2", "code": "0647", "name": {"en": "Cable lock feedback", "fr": "Retour du verrouillage du câble"}},
+      {"ecu": "bcb", "layout": "bcb.jb2", "code": "0648", "name": {"en": "Leakage current", "fr": "Courant de fuite"}, "highVoltage": true},
+      {"ecu": "bcb", "layout": "bcb.jb2", "code": "0649", "name": {"en": "Grid voltage", "fr": "Tension du réseau"}},
+      {"ecu": "bcb", "layout": "bcb.jb2", "code": "0662", "name": {"en": "Cable lock motor", "fr": "Moteur de verrouillage du câble"}},
+      {"ecu": "bcb", "layout": "bcb.jb2", "code": "0663", "name": {"en": "Grid earth", "fr": "Terre du réseau"}, "highVoltage": true},
+      {"ecu": "bcb", "layout": "bcb.jb2", "code": "0669", "name": {"en": "Pilot line to the charging point", "fr": "Ligne pilote vers la borne"}},
+      {"ecu": "bcb", "layout": "bcb.jb2", "code": "0690", "name": {"en": "12 V supply", "fr": "Alimentation 12 V"}},
+      {"ecu": "bcb", "layout": "bcb.gen1", "code": "0103", "name": {"en": "Coolant temperature signal", "fr": "Signal de température du liquide de refroidissement"}},
+      {"ecu": "bcb", "layout": "bcb.gen1", "code": "0104", "name": {"en": "Pilot line to the charging point", "fr": "Ligne pilote vers la borne"}},
+      {"ecu": "bcb", "layout": "bcb.gen1", "code": "0111", "name": {"en": "12 V supply", "fr": "Alimentation 12 V"}},
+      {"ecu": "bcb", "layout": "bcb.gen1", "code": "0112", "name": {"en": "Grid input", "fr": "Entrée réseau"}, "highVoltage": true},
+      {"ecu": "bcb", "layout": "bcb.gen1", "code": "0113", "name": {"en": "Input power stage", "fr": "Étage de puissance d’entrée"}, "highVoltage": true},
+      {"ecu": "bcb", "layout": "bcb.gen1", "code": "0114", "name": {"en": "Output power stage", "fr": "Étage de puissance de sortie"}, "highVoltage": true},
+      {"ecu": "bcb", "layout": "bcb.gen1", "code": "0117", "name": {"en": "High-voltage battery", "fr": "Batterie haute tension"}, "highVoltage": true},
+      {"ecu": "bcb", "layout": "bcb.gen1", "code": "0121", "name": {"en": "Internal interlock", "fr": "Sécurité interne"}, "highVoltage": true},
+      {"ecu": "bcb", "layout": "bcb.gen1", "code": "0125", "name": {"en": "Temperature sensors", "fr": "Capteurs de température"}},
+      {"ecu": "bcb", "layout": "bcb.gen1", "code": "0131", "name": {"en": "Grid side interlock", "fr": "Sécurité côté réseau"}, "highVoltage": true},
+      {"ecu": "bcb", "layout": "bcb.gen1", "code": "D002", "name": {"en": "No communication with the motor controller", "fr": "Pas de communication avec le calculateur moteur"}},
+      {"ecu": "vccu", "code": "0304", "name": {"en": "Inverter data", "fr": "Données de l’onduleur"}},
+      {"ecu": "vccu", "code": "0305", "name": {"en": "Communication with the battery", "fr": "Communication avec la batterie"}},
+      {"ecu": "vccu", "code": "0309", "name": {"en": "Vehicle network", "fr": "Réseau du véhicule"}},
+      {"ecu": "vccu", "code": "030C", "name": {"en": "Communication with the body computer", "fr": "Communication avec l’unité centrale habitacle"}},
+      {"ecu": "vccu", "code": "030D", "name": {"en": "Communication with the motor controller", "fr": "Communication avec le calculateur moteur"}},
+      {"ecu": "vccu", "code": "0312", "name": {"en": "Charger", "fr": "Chargeur"}},
+      {"ecu": "vccu", "code": "0710", "name": {"en": "Air-conditioning interlock", "fr": "Sécurité de la climatisation"}, "highVoltage": true},
+      {"ecu": "vccu", "code": "0711", "name": {"en": "Battery interlock", "fr": "Sécurité de la batterie"}, "highVoltage": true},
+      {"ecu": "vccu", "code": "0712", "name": {"en": "Electric heater interlock", "fr": "Sécurité du chauffage électrique"}, "highVoltage": true},
+      {"ecu": "vccu", "code": "0713", "name": {"en": "Fuse interlock", "fr": "Sécurité des fusibles"}, "highVoltage": true},
+      {"ecu": "vccu", "code": "0714", "name": {"en": "Junction box cover interlock", "fr": "Sécurité du couvercle du boîtier de jonction"}, "highVoltage": true},
+      {"ecu": "vccu", "code": "0715", "name": {"en": "DC input interlock", "fr": "Sécurité de l’entrée courant continu"}, "highVoltage": true},
+      {"ecu": "vccu", "code": "0720", "name": {"en": "Coolant temperature sensor", "fr": "Capteur de température du liquide de refroidissement"}},
+      {"ecu": "vccu", "code": "0742", "name": {"en": "Pilot line to the charging point", "fr": "Ligne pilote vers la borne"}},
+      {"ecu": "vccu", "code": "0744", "name": {"en": "Processor temperature", "fr": "Température du processeur"}},
+      {"ecu": "vccu", "code": "0745", "name": {"en": "Electronic board supply", "fr": "Alimentation de la carte électronique"}},
+      {"ecu": "vccu", "code": "0768", "name": {"en": "Cable lock motor", "fr": "Moteur de verrouillage du câble"}},
+      {"ecu": "vccu", "code": "0769", "name": {"en": "Cable lock position sensor", "fr": "Capteur de position du verrouillage du câble"}},
+      {"ecu": "vccu", "code": "076A", "name": {"en": "Cable lock", "fr": "Verrouillage du câble"}},
+      {"ecu": "vccu", "code": "076C", "name": {"en": "Scheduled charging", "fr": "Charge programmée"}},
+      {"ecu": "vccu", "code": "0780", "name": {"en": "Switch towards the charging point", "fr": "Contacteur vers la borne"}},
+      {"ecu": "vccu", "code": "07A0", "name": {"en": "12 V supply", "fr": "Alimentation 12 V"}},
+      {"ecu": "vccu", "code": "07B0", "name": {"en": "On-board charger", "fr": "Chargeur embarqué"}, "highVoltage": true},
+      {"ecu": "peb", "layout": "peb.inv", "code": "0801", "name": {"en": "Inverter", "fr": "Onduleur"}, "highVoltage": true},
+      {"ecu": "peb", "layout": "peb.inv", "code": "0802", "name": {"en": "Inverter current sensor", "fr": "Capteur de courant de l’onduleur"}},
+      {"ecu": "peb", "layout": "peb.inv", "code": "0803", "name": {"en": "High-voltage sensor", "fr": "Capteur de haute tension"}, "highVoltage": true},
+      {"ecu": "peb", "layout": "peb.inv", "code": "0804", "name": {"en": "Inverter temperature sensor", "fr": "Capteur de température de l’onduleur"}},
+      {"ecu": "peb", "layout": "peb.inv", "code": "0805", "name": {"en": "Inverter too hot", "fr": "Température de l’onduleur"}},
+      {"ecu": "peb", "layout": "peb.inv", "code": "0806", "name": {"en": "Coolant temperature", "fr": "Température du liquide de refroidissement"}},
+      {"ecu": "peb", "layout": "peb.inv", "code": "0807", "name": {"en": "Overvoltage protection", "fr": "Protection contre les surtensions"}, "highVoltage": true},
+      {"ecu": "peb", "layout": "peb.inv", "code": "0808", "name": {"en": "Inverter phase", "fr": "Phase de l’onduleur"}, "highVoltage": true},
+      {"ecu": "peb", "layout": "peb.inv", "code": "0820", "name": {"en": "Rotor excitation", "fr": "Excitation du rotor"}, "highVoltage": true},
+      {"ecu": "peb", "layout": "peb.inv", "code": "0821", "name": {"en": "Excitation current sensor", "fr": "Capteur de courant d’excitation"}},
+      {"ecu": "peb", "layout": "peb.inv", "code": "0822", "name": {"en": "Excitation temperature sensor", "fr": "Capteur de température d’excitation"}},
+      {"ecu": "peb", "layout": "peb.inv", "code": "0840", "name": {"en": "Rotor speed", "fr": "Vitesse du rotor"}},
+      {"ecu": "peb", "layout": "peb.inv", "code": "0841", "name": {"en": "Rotor position sensor", "fr": "Capteur de position du rotor"}},
+      {"ecu": "peb", "layout": "peb.inv", "code": "0845", "name": {"en": "Motor temperature sensor 1", "fr": "Capteur de température du moteur 1"}},
+      {"ecu": "peb", "layout": "peb.inv", "code": "0846", "name": {"en": "Motor temperature sensor 2", "fr": "Capteur de température du moteur 2"}},
+      {"ecu": "peb", "layout": "peb.inv", "code": "0847", "name": {"en": "Motor temperature", "fr": "Température du moteur"}},
+      {"ecu": "peb", "layout": "peb.inv", "code": "0849", "name": {"en": "Motor phase", "fr": "Phase du moteur"}, "highVoltage": true},
+      {"ecu": "peb", "layout": "peb.inv", "code": "0850", "name": {"en": "12 V converter, high-voltage side", "fr": "Convertisseur 12 V, côté haute tension"}, "highVoltage": true},
+      {"ecu": "peb", "layout": "peb.inv", "code": "0851", "name": {"en": "12 V converter, 12 V side", "fr": "Convertisseur 12 V, côté 12 V"}},
+      {"ecu": "peb", "layout": "peb.inv", "code": "0854", "name": {"en": "12 V converter", "fr": "Convertisseur 12 V"}},
+      {"ecu": "peb", "layout": "peb.inv", "code": "0870", "name": {"en": "High-voltage network", "fr": "Réseau haute tension"}, "highVoltage": true},
+      {"ecu": "peb", "layout": "peb.gen1", "code": "1000", "name": {"en": "Inverter control board", "fr": "Carte de commande de l’onduleur"}},
+      {"ecu": "peb", "layout": "peb.gen1", "code": "1006", "name": {"en": "Interlock circuit", "fr": "Circuit de sécurité haute tension"}, "highVoltage": true},
+      {"ecu": "peb", "layout": "peb.gen1", "code": "1007", "name": {"en": "High-voltage discharge", "fr": "Décharge du circuit haute tension"}, "highVoltage": true},
+      {"ecu": "peb", "layout": "peb.gen1", "code": "1009", "name": {"en": "12 V supply", "fr": "Alimentation 12 V"}},
+      {"ecu": "peb", "layout": "peb.gen1", "code": "1010", "name": {"en": "12 V converter output wire", "fr": "Câble de sortie du convertisseur 12 V"}},
+      {"ecu": "peb", "layout": "peb.gen1", "code": "1011", "name": {"en": "12 V converter high-voltage wire", "fr": "Câble haute tension du convertisseur 12 V"}, "highVoltage": true},
+      {"ecu": "peb", "layout": "peb.gen1", "code": "1012", "name": {"en": "12 V converter temperature", "fr": "Température du convertisseur 12 V"}},
+      {"ecu": "peb", "layout": "peb.gen1", "code": "1013", "name": {"en": "Inverter temperature sensor", "fr": "Capteur de température de l’onduleur"}},
+      {"ecu": "peb", "layout": "peb.gen1", "code": "1014", "name": {"en": "Phase U current sensor", "fr": "Capteur de courant de la phase U"}},
+      {"ecu": "peb", "layout": "peb.gen1", "code": "1015", "name": {"en": "Phase V current sensor", "fr": "Capteur de courant de la phase V"}},
+      {"ecu": "peb", "layout": "peb.gen1", "code": "1016", "name": {"en": "Phase W current sensor", "fr": "Capteur de courant de la phase W"}},
+      {"ecu": "peb", "layout": "peb.gen1", "code": "1019", "name": {"en": "Inverter high-voltage wire", "fr": "Câble haute tension de l’onduleur"}, "highVoltage": true},
+      {"ecu": "peb", "layout": "peb.gen1", "code": "101B", "name": {"en": "Motor phase U wire", "fr": "Câble de la phase U du moteur"}, "highVoltage": true},
+      {"ecu": "peb", "layout": "peb.gen1", "code": "101C", "name": {"en": "Motor phase V wire", "fr": "Câble de la phase V du moteur"}, "highVoltage": true},
+      {"ecu": "peb", "layout": "peb.gen1", "code": "101D", "name": {"en": "Motor phase W wire", "fr": "Câble de la phase W du moteur"}, "highVoltage": true},
+      {"ecu": "peb", "layout": "peb.gen1", "code": "102A", "name": {"en": "Motor temperature signal", "fr": "Signal de température du moteur"}},
+      {"ecu": "peb", "layout": "peb.gen1", "code": "102C", "name": {"en": "Motor temperature", "fr": "Température du moteur"}},
+      {"ecu": "peb", "layout": "peb.gen1", "code": "1034", "name": {"en": "12 V converter supply", "fr": "Alimentation du convertisseur 12 V"}},
+      {"ecu": "peb", "layout": "peb.gen1", "code": "D000", "name": {"en": "Vehicle network", "fr": "Réseau du véhicule"}},
+      {"ecu": "peb", "layout": "peb.gen1", "code": "D001", "name": {"en": "Communication with the motor controller", "fr": "Communication avec le calculateur moteur"}},
+      {"ecu": "peb", "layout": "peb.gen1", "code": "D004", "name": {"en": "Communication with the battery", "fr": "Communication avec la batterie"}},
+      {"ecu": "lbc", "layout": "lbc.lg22", "code": "0A0A", "name": {"en": "High-voltage interlock loop open", "fr": "Boucle de sécurité haute tension ouverte"}, "highVoltage": true},
+      {"ecu": "lbc", "layout": "lbc.lg22", "code": "0A0D", "name": {"en": "Service plug interlock", "fr": "Sécurité de la prise de service"}, "highVoltage": true},
+      {"ecu": "lbc", "layout": "lbc.lg22", "code": "0A1F", "name": {"en": "Battery computer", "fr": "Calculateur de batterie"}},
+      {"ecu": "lbc", "layout": "lbc.lg22", "code": "3020", "name": {"en": "Internal battery network", "fr": "Réseau interne de la batterie"}},
+      {"ecu": "lbc", "layout": "lbc.lg22", "code": "3062", "name": {"en": "Cell balancing circuit", "fr": "Circuit d’équilibrage des cellules"}, "highVoltage": true},
+      {"ecu": "lbc", "layout": "lbc.lg22", "code": "3063", "name": {"en": "Cell voltage measurement", "fr": "Mesure de tension des cellules"}, "highVoltage": true},
+      {"ecu": "lbc", "layout": "lbc.lg22", "code": "3064", "name": {"en": "Second protection circuit", "fr": "Deuxième circuit de protection"}, "highVoltage": true},
+      {"ecu": "lbc", "layout": "lbc.lg22", "from": "308B", "to": "3096", "firstNumber": 1, "name": {"en": "Cell measurement wiring, chip {n}", "fr": "Câblage de mesure des cellules, puce {n}"}, "highVoltage": true},
+      {"ecu": "lbc", "layout": "lbc.lg22", "code": "30F4", "name": {"en": "Battery voltage out of range", "fr": "Tension de la batterie hors plage"}, "highVoltage": true},
+      {"ecu": "lbc", "layout": "lbc.lg22", "code": "30F5", "name": {"en": "Battery voltage measurement", "fr": "Mesure de tension de la batterie"}, "highVoltage": true},
+      {"ecu": "lbc", "layout": "lbc.lg22", "code": "30FC", "name": {"en": "Battery overcurrent", "fr": "Surintensité de la batterie"}, "highVoltage": true},
+      {"ecu": "lbc", "layout": "lbc.lg22", "code": "30FE", "name": {"en": "12 V supply of the battery computer", "fr": "Alimentation 12 V du calculateur de batterie"}},
+      {"ecu": "lbc", "layout": "lbc.lg22", "code": "3300", "name": {"en": "Battery overvoltage", "fr": "Surtension de la batterie"}, "highVoltage": true},
+      {"ecu": "lbc", "layout": "lbc.lg22", "from": "3302", "to": "3319", "firstNumber": 1, "name": {"en": "Cell overvoltage, module {n}", "fr": "Surtension de cellule, module {n}"}, "highVoltage": true},
+      {"ecu": "lbc", "layout": "lbc.lg22", "code": "3332", "name": {"en": "Cell overvoltage, second detection", "fr": "Surtension de cellule, deuxième détection"}, "highVoltage": true},
+      {"ecu": "lbc", "layout": "lbc.lg22", "code": "3373", "name": {"en": "Battery undervoltage", "fr": "Sous-tension de la batterie"}, "highVoltage": true},
+      {"ecu": "lbc", "layout": "lbc.lg22", "from": "3375", "to": "338C", "firstNumber": 1, "name": {"en": "Cell undervoltage, module {n}", "fr": "Sous-tension de cellule, module {n}"}, "highVoltage": true},
+      {"ecu": "lbc", "layout": "lbc.lg22", "code": "33B1", "name": {"en": "Several temperature sensors, 1 to 12", "fr": "Plusieurs capteurs de température, 1 à 12"}},
+      {"ecu": "lbc", "layout": "lbc.lg22", "code": "33B2", "name": {"en": "Several temperature sensors, 13 to 24", "fr": "Plusieurs capteurs de température, 13 à 24"}},
+      {"ecu": "lbc", "layout": "lbc.lg22", "from": "33C0", "to": "33CB", "firstNumber": 13, "name": {"en": "Temperature sensor {n}", "fr": "Capteur de température {n}"}},
+      {"ecu": "lbc", "layout": "lbc.lg22", "from": "33D0", "to": "33D3", "firstNumber": 9, "name": {"en": "Temperature sensor {n}", "fr": "Capteur de température {n}"}},
+      {"ecu": "lbc", "layout": "lbc.lg22", "code": "33D4", "name": {"en": "Battery wear, power too low", "fr": "Usure de la batterie, puissance trop faible"}, "highVoltage": true},
+      {"ecu": "lbc", "layout": "lbc.lg22", "code": "33D5", "name": {"en": "Current sensor offset", "fr": "Décalage du capteur de courant"}},
+      {"ecu": "lbc", "layout": "lbc.lg22", "code": "33D6", "name": {"en": "Current sensor supply", "fr": "Alimentation du capteur de courant"}},
+      {"ecu": "lbc", "layout": "lbc.lg22", "code": "33D7", "name": {"en": "Temperature sensor 1", "fr": "Capteur de température 1"}},
+      {"ecu": "lbc", "layout": "lbc.lg22", "code": "33D9", "name": {"en": "Temperature sensor 2", "fr": "Capteur de température 2"}},
+      {"ecu": "lbc", "layout": "lbc.lg22", "code": "33DB", "name": {"en": "Temperature sensor 3", "fr": "Capteur de température 3"}},
+      {"ecu": "lbc", "layout": "lbc.lg22", "code": "33DD", "name": {"en": "Temperature sensor 4", "fr": "Capteur de température 4"}},
+      {"ecu": "lbc", "layout": "lbc.lg22", "code": "33D8", "name": {"en": "Temperature sensor 5", "fr": "Capteur de température 5"}},
+      {"ecu": "lbc", "layout": "lbc.lg22", "code": "33DA", "name": {"en": "Temperature sensor 6", "fr": "Capteur de température 6"}},
+      {"ecu": "lbc", "layout": "lbc.lg22", "code": "33DC", "name": {"en": "Temperature sensor 7", "fr": "Capteur de température 7"}},
+      {"ecu": "lbc", "layout": "lbc.lg22", "code": "33DE", "name": {"en": "Temperature sensor 8", "fr": "Capteur de température 8"}},
+      {"ecu": "lbc", "layout": "lbc.lg22", "code": "33E1", "name": {"en": "Insulation measurement circuit", "fr": "Circuit de mesure de l’isolement"}, "highVoltage": true},
+      {"ecu": "lbc", "layout": "lbc.lg22", "code": "33E2", "name": {"en": "Battery too hot", "fr": "Batterie trop chaude"}, "highVoltage": true},
+      {"ecu": "lbc", "layout": "lbc.lg22", "code": "33E3", "name": {"en": "Battery too cold", "fr": "Batterie trop froide"}},
+      {"ecu": "lbc", "layout": "lbc.lg22", "code": "33E6", "name": {"en": "Battery out of balance", "fr": "Batterie déséquilibrée"}, "highVoltage": true},
+      {"ecu": "lbc", "layout": "lbc.lg22", "code": "33ED", "name": {"en": "Bus bar fixing", "fr": "Fixation d’une barre de connexion"}, "highVoltage": true},
+      {"ecu": "lbc", "layout": "lbc.lg22", "code": "D000", "name": {"en": "No communication with the van", "fr": "Pas de communication avec le van"}}
+    ]
+  },
+  "failureTypes": {
+    "01": {"en": "Electrical fault", "fr": "Défaut électrique"},
+    "02": {"en": "Signal fault", "fr": "Défaut de signal"},
+    "04": {"en": "Internal fault", "fr": "Défaut interne"},
+    "05": {"en": "Programming fault", "fr": "Défaut de programmation"},
+    "07": {"en": "Mechanical fault", "fr": "Défaut mécanique"},
+    "08": {"en": "Message fault", "fr": "Défaut de message"},
+    "09": {"en": "Component fault", "fr": "Défaut du composant"},
+    "11": {"en": "Short circuit to ground", "fr": "Court-circuit à la masse"},
+    "12": {"en": "Short circuit to battery", "fr": "Court-circuit au plus"},
+    "13": {"en": "Open circuit", "fr": "Circuit ouvert"},
+    "14": {"en": "Short to ground or open circuit", "fr": "Court-circuit à la masse ou circuit ouvert"},
+    "15": {"en": "Short to battery or open circuit", "fr": "Court-circuit au plus ou circuit ouvert"},
+    "16": {"en": "Voltage too low", "fr": "Tension trop basse"},
+    "17": {"en": "Voltage too high", "fr": "Tension trop haute"},
+    "18": {"en": "Current too low", "fr": "Courant trop faible"},
+    "19": {"en": "Current too high", "fr": "Courant trop élevé"},
+    "1A": {"en": "Resistance too low", "fr": "Résistance trop faible"},
+    "1B": {"en": "Resistance too high", "fr": "Résistance trop élevée"},
+    "1C": {"en": "Voltage out of range", "fr": "Tension hors plage"},
+    "1D": {"en": "Current out of range", "fr": "Courant hors plage"},
+    "1E": {"en": "Resistance out of range", "fr": "Résistance hors plage"},
+    "1F": {"en": "Intermittent", "fr": "Intermittent"},
+    "21": {"en": "Signal too weak", "fr": "Signal trop faible"},
+    "22": {"en": "Signal too strong", "fr": "Signal trop fort"},
+    "23": {"en": "Signal stuck low", "fr": "Signal bloqué bas"},
+    "24": {"en": "Signal stuck high", "fr": "Signal bloqué haut"},
+    "25": {"en": "Signal shape incorrect", "fr": "Forme du signal incorrecte"},
+    "26": {"en": "Signal changes too slowly", "fr": "Signal variant trop lentement"},
+    "27": {"en": "Signal changes too fast", "fr": "Signal variant trop vite"},
+    "28": {"en": "Signal offset incorrect", "fr": "Décalage du signal incorrect"},
+    "29": {"en": "Invalid signal", "fr": "Signal invalide"},
+    "2F": {"en": "Erratic signal", "fr": "Signal erratique"},
+    "31": {"en": "No signal", "fr": "Pas de signal"},
+    "36": {"en": "Frequency too low", "fr": "Fréquence trop basse"},
+    "37": {"en": "Frequency too high", "fr": "Fréquence trop haute"},
+    "38": {"en": "Frequency incorrect", "fr": "Fréquence incorrecte"},
+    "41": {"en": "Checksum fault", "fr": "Erreur de somme de contrôle"},
+    "42": {"en": "Memory fault", "fr": "Défaut de mémoire"},
+    "44": {"en": "Data memory fault", "fr": "Défaut de la mémoire de données"},
+    "45": {"en": "Program memory fault", "fr": "Défaut de la mémoire programme"},
+    "46": {"en": "Calibration memory fault", "fr": "Défaut de la mémoire de calibration"},
+    "47": {"en": "Safety processor fault", "fr": "Défaut du processeur de sécurité"},
+    "48": {"en": "Monitoring software fault", "fr": "Défaut du logiciel de surveillance"},
+    "49": {"en": "Internal electronic fault", "fr": "Défaut électronique interne"},
+    "4A": {"en": "Wrong component fitted", "fr": "Mauvais composant monté"},
+    "4B": {"en": "Too hot", "fr": "Surchauffe"},
+    "51": {"en": "Not programmed", "fr": "Non programmé"},
+    "52": {"en": "Not activated", "fr": "Non activé"},
+    "53": {"en": "Deactivated", "fr": "Désactivé"},
+    "54": {"en": "Calibration missing", "fr": "Calibration absente"},
+    "55": {"en": "Not configured", "fr": "Non configuré"},
+    "61": {"en": "Calculation fault", "fr": "Erreur de calcul"},
+    "62": {"en": "Two signals disagree", "fr": "Deux signaux ne concordent pas"},
+    "63": {"en": "Protection time exceeded", "fr": "Temps de protection dépassé"},
+    "64": {"en": "Implausible signal", "fr": "Signal non plausible"},
+    "67": {"en": "Signal incorrect after an event", "fr": "Signal incorrect après un événement"},
+    "71": {"en": "Actuator stuck", "fr": "Actionneur bloqué"},
+    "72": {"en": "Actuator stuck open", "fr": "Actionneur bloqué ouvert"},
+    "73": {"en": "Actuator stuck closed", "fr": "Actionneur bloqué fermé"},
+    "74": {"en": "Actuator slipping", "fr": "Actionneur patinant"},
+    "77": {"en": "Position not reached", "fr": "Position non atteinte"},
+    "78": {"en": "Alignment incorrect", "fr": "Alignement incorrect"},
+    "79": {"en": "Mechanical linkage fault", "fr": "Défaut de liaison mécanique"},
+    "7A": {"en": "Leak", "fr": "Fuite"},
+    "7B": {"en": "Fluid level low", "fr": "Niveau de fluide bas"},
+    "81": {"en": "Invalid data received", "fr": "Données reçues invalides"},
+    "82": {"en": "Message counter incorrect", "fr": "Compteur de messages incorrect"},
+    "83": {"en": "Message protection incorrect", "fr": "Protection du message incorrecte"},
+    "84": {"en": "Value below the allowed range", "fr": "Valeur sous la plage autorisée"},
+    "85": {"en": "Value above the allowed range", "fr": "Valeur au-dessus de la plage autorisée"},
+    "86": {"en": "Invalid value", "fr": "Valeur invalide"},
+    "87": {"en": "Message missing", "fr": "Message manquant"},
+    "88": {"en": "Network off", "fr": "Réseau coupé"},
+    "92": {"en": "Does not work as expected", "fr": "Fonctionnement incorrect"},
+    "93": {"en": "Does not work", "fr": "Ne fonctionne pas"},
+    "94": {"en": "Unexpected operation", "fr": "Fonctionnement inattendu"},
+    "95": {"en": "Assembled incorrectly", "fr": "Montage incorrect"},
+    "96": {"en": "Internal component fault", "fr": "Défaut interne du composant"},
+    "97": {"en": "Operation blocked", "fr": "Fonctionnement bloqué"},
+    "98": {"en": "Too hot", "fr": "Surchauffe"}
+  }
+}

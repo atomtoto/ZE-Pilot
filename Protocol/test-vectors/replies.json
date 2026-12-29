@@ -1,0 +1,15 @@
+{
+  "about": "ISO 14229 messages and how they answer the request.",
+  "cases": [
+    {"name": "read by identifier", "request": "222002", "message": "6220020D7D", "positive": "0D7D"},
+    {"name": "read local identifier", "request": "2104", "message": "61040A2B34", "positive": "0A2B34"},
+    {"name": "other identifier", "request": "222002", "message": "6220030000", "mismatch": true},
+    {"name": "refused", "request": "222002", "message": "7F2231", "negative": "31", "negativeName": "requestOutOfRange"},
+    {"name": "needs a session", "request": "2180", "message": "7F217F", "negative": "7F", "negativeName": "serviceNotSupportedInActiveSession"},
+    {"name": "refusal of another service", "request": "222002", "message": "7F2131", "mismatch": true},
+    {"name": "pending only", "request": "222002", "message": "7F2278", "pending": true},
+    {"name": "faults", "request": "1902AF", "message": "5902FF0560162F", "positive": "FF0560162F"},
+    {"name": "fault record", "request": "190605601680", "message": "590605601628800002BC", "positive": "05601628800002BC"},
+    {"name": "cleared", "request": "14FFFFFF", "message": "54", "positive": ""}
+  ]
+}

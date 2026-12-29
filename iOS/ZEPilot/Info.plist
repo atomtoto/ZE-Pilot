@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+	<key>NSBluetoothAlwaysUsageDescription</key>
+	<string>ZE Pilot uses Bluetooth to talk to the OBD2 adapter plugged into your van.</string>
+	<key>NSLocalNetworkUsageDescription</key>
+	<string>ZE Pilot uses the local network to talk to a Wi-Fi OBD2 adapter.</string>
+</dict>
+</plist>

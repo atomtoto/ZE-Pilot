@@ -1,0 +1,8 @@
+{
+  "about": "Values calculated by the app.",
+  "cases": [
+    {"name": "driving", "inputs": {"battery.voltage": 380, "battery.current": -50}, "values": {"derived.power": 19}},
+    {"name": "charging", "inputs": {"battery.voltage": 390, "battery.current": 18}, "values": {"derived.power": -7.02}},
+    {"name": "one input missing", "inputs": {"battery.voltage": 380}, "values": {}}
+  ]
+}

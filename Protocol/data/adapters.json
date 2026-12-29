@@ -1,0 +1,63 @@
+{
+  "schema": 1,
+  "note": "evidence: vendor = maker's document, device = read or used on real hardware, code = constant in an app only.",
+  "sources": [
+    {"id": "gnzlt", "title": "ESP32-S3-Touch-OBD2", "url": "https://github.com/Gnzlt/ESP32-S3-Touch-OBD2"},
+    {"id": "espcomp", "title": "espcomponents, issue 327", "url": "https://github.com/eigger/espcomponents/issues/327"},
+    {"id": "esphome", "title": "ESPHome-BLE-OBD", "url": "https://github.com/Moormerlander/ESPHome-BLE-OBD"},
+    {"id": "obd2ble", "title": "obd2_ble, issue 23", "url": "https://github.com/dala318/obd2_ble/issues/23"},
+    {"id": "opensaab", "title": "OpenSAAB-T2, Bluetooth notes", "url": "https://github.com/djfremen/OpenSAAB-T2"},
+    {"id": "ediabas", "title": "EdiabasLib", "url": "https://github.com/uholeschak/ediabaslib"},
+    {"id": "obdlinkcx", "title": "OBDLink CX adapter notes", "url": "https://support.obdlink.com/support/solutions/articles/43000746707-obdlink-cx-adapter-notes"},
+    {"id": "nordicdev", "title": "Nordic DevZone, Viecar service discovery", "url": "https://devzone.nordicsemi.com/f/nordic-q-a/61168/inconsistent-behavior-with-db-discovery-between-resets-service-not-found"},
+    {"id": "opencarmind", "title": "OpenCarMind, adapters", "url": "https://github.com/AlveeeRahman/OpenCarMind/blob/main/docs/ADAPTERS.md"},
+    {"id": "swiftobd2", "title": "SwiftOBD2", "url": "https://github.com/kkonteh97/SwiftOBD2"},
+    {"id": "ltsupport", "title": "LTSupportAutomotive", "url": "https://github.com/mickeyl/LTSupportAutomotive"},
+    {"id": "caruspex", "title": "Caruspex", "url": "https://github.com/SenseiIssei/Caruspex"},
+    {"id": "octave", "title": "OCTAVE", "url": "https://github.com/RobDeGeorge/OCTAVE"},
+    {"id": "wicanble", "title": "WiCAN Bluetooth documentation", "url": "https://docs.meatpi.com/wican-obd/connectivity/bluetooth/"},
+    {"id": "wicanpro", "title": "WiCAN PRO Bluetooth documentation", "url": "https://docs.meatpi.com/wican-pro/reference/ble-api/"},
+    {"id": "wicanwifi", "title": "WiCAN Wi-Fi documentation", "url": "https://docs.meatpi.com/wican-obd/connectivity/wifi/"},
+    {"id": "wicanprowifi", "title": "WiCAN PRO Wi-Fi documentation", "url": "https://docs.meatpi.com/wican-pro/connectivity/wifi/"},
+    {"id": "carscanner", "title": "Car Scanner, Wi-Fi adapters", "url": "https://www.carscanner.info/wifi/"},
+    {"id": "obdlinkmx", "title": "OBDLink MX Wi-Fi guide", "url": "https://www.obdlink.com/mxwf/troubleshooting-guide/"},
+    {"id": "scantool", "title": "OBDLink WiFi, first model", "url": "https://www.scantool.net/obdlink-wifi-scan-tool/"},
+    {"id": "veepeak", "title": "Veepeak OBDCheck BLE+ instructions", "url": "https://cdn.shopify.com/s/files/1/0596/9123/7423/files/OBDCheck_BLE_Plus_User_Instructions-English.pdf"},
+    {"id": "unicarscan", "title": "UniCarScan manual", "url": "https://manualslib.com/manual/2814456/Wgsoft-Unicarscan-Ucsi-2000.html"}
+  ],
+  "ble": [
+    {"id": "vgate", "name": "Vgate iCar Pro, vLinker, Carista EVO", "service": "18F0", "notify": "2AF0", "write": "2AF1", "evidence": "device", "sources": ["gnzlt", "espcomp", "obd2ble", "opensaab"]},
+    {"id": "vgate-second", "name": "Vgate iCar Pro, vLinker (second service)", "service": "E7810A71-73AE-499D-8C15-FAA9AEF0C3F2", "notify": "BEF8D6C9-9C21-4C9E-B632-BD58C1009F9F", "write": "BEF8D6C9-9C21-4C9E-B632-BD58C1009F9F", "evidence": "device", "sources": ["esphome", "ediabas"]},
+    {"id": "fff0", "name": "OBDLink CX, Veepeak, Viecar, Konnwei, UniCarScan, WiCAN PRO and many others", "service": "FFF0", "notify": "FFF1", "write": "FFF2", "evidence": "vendor", "sources": ["obdlinkcx", "wicanpro", "nordicdev", "swiftobd2"]},
+    {"id": "wican", "name": "WiCAN OBD", "service": "FEE0", "notify": "FEE1", "write": "FEE3", "evidence": "vendor", "sources": ["wicanble"]},
+    {"id": "ffe0", "name": "LELink and HM-10 based adapters", "service": "FFE0", "notify": "FFE1", "write": "FFE1", "evidence": "device", "sources": ["opencarmind", "swiftobd2"]},
+    {"id": "nordic-uart", "name": "Nordic UART adapters", "service": "6E400001-B5A3-F393-E0A9-E50E24DCCA9E", "notify": "6E400003-B5A3-F393-E0A9-E50E24DCCA9E", "write": "6E400002-B5A3-F393-E0A9-E50E24DCCA9E", "evidence": "code", "sources": ["caruspex", "opencarmind"]},
+    {"id": "microchip-uart", "name": "Microchip transparent UART adapters", "service": "49535343-FE7D-4AE5-8FA9-9FAFD205E455", "notify": "49535343-1E4D-4BD9-BA61-23C647249616", "write": "49535343-8841-43F4-A8D4-ECBE34729BB3", "evidence": "code", "sources": ["octave"]},
+    {"id": "beef", "name": "Adapters with service BEEF", "service": "BEEF", "evidence": "code", "sources": ["ltsupport"]}
+  ],
+  "skippedServices": ["1800", "1801", "1805", "180A", "180F"],
+  "names": [
+    {"contains": "ios-vlink", "name": "Vgate iCar Pro", "sources": ["gnzlt", "opencarmind"]},
+    {"contains": "vlink", "name": "Vgate vLinker", "sources": ["opensaab"]},
+    {"contains": "icar", "name": "Vgate iCar", "sources": ["opencarmind"]},
+    {"contains": "obdlink", "name": "OBDLink", "sources": ["obdlinkcx"]},
+    {"contains": "veepeak", "name": "Veepeak", "sources": ["veepeak"]},
+    {"contains": "wic_", "name": "WiCAN", "sources": ["wicanble"]},
+    {"contains": "viecar", "name": "Viecar", "sources": ["nordicdev"]},
+    {"contains": "konnwei", "name": "Konnwei", "sources": ["octave"]},
+    {"contains": "unicarscan", "name": "UniCarScan", "sources": ["unicarscan"]},
+    {"contains": "carista", "name": "Carista", "sources": ["opensaab"]},
+    {"contains": "lelink", "name": "LELink", "sources": ["opencarmind"]},
+    {"contains": "obd", "name": "OBD2", "sources": ["swiftobd2"]},
+    {"contains": "elm327", "name": "ELM327", "sources": ["swiftobd2"]}
+  ],
+  "wifi": [
+    {"id": "elm327", "name": "Most Wi-Fi adapters", "host": "192.168.0.10", "port": 35000, "networks": ["OBDII", "OBD2", "WIFI_OBDII", "VLINK"], "sources": ["carscanner", "swiftobd2"]},
+    {"id": "wican", "name": "WiCAN OBD", "host": "192.168.80.1", "port": 3333, "networks": ["WiCAN_"], "note": {"en": "Set its protocol to elm327 in the WiCAN page first.", "fr": "Réglez d’abord son protocole sur elm327 dans la page du WiCAN."}, "sources": ["wicanwifi"]},
+    {"id": "wican-pro", "name": "WiCAN PRO", "host": "192.168.0.10", "port": 35000, "networks": ["WiCAN"], "sources": ["wicanprowifi"]},
+    {"id": "obdlink-mx", "name": "OBDLink MX Wi-Fi", "host": "192.168.0.10", "port": 35000, "networks": ["OBDLink MX"], "sources": ["obdlinkmx"]},
+    {"id": "esp", "name": "Adapters at 192.168.4.1", "host": "192.168.4.1", "port": 35000, "sources": ["caruspex"]},
+    {"id": "subnet-1", "name": "Adapters at 192.168.1.10", "host": "192.168.1.10", "port": 35000, "sources": ["caruspex"]},
+    {"id": "obdlink-first", "name": "OBDLink WiFi, first model", "host": "169.254.1.10", "port": 23, "sources": ["scantool"]}
+  ]
+}

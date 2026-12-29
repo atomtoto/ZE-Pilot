@@ -1,0 +1,15 @@
+{
+  "about": "CAN frames and the ISO 15765-2 messages they carry.",
+  "cases": [
+    {"name": "single frame", "id": "7EC", "frames": [["7EC", "056220020D7DAAAA"]], "messages": ["6220020D7D"]},
+    {"name": "two frames and padding", "id": "7E8", "frames": [["7E8", "1014490201314731"], ["7E8", "214A433534343452"], ["7E8", "2237323532333637"]], "messages": ["4902013147314A43353434345237323532333637"]},
+    {"name": "padding is cut", "id": "7BB", "frames": [["7BB", "1009616100105F90"], ["7BB", "21C8C8C8FFFFFFFF"]], "messages": ["616100105F90C8C8C8"]},
+    {"name": "other computers are ignored", "id": "7EC", "frames": [["7E8", "0341050A"], ["7EC", "0462200100"]], "messages": ["62200100"]},
+    {"name": "interleaved computers", "id": "7E8", "frames": [["7E8", "1009010203040506"], ["7E9", "1009A1A2A3A4A5A6"], ["7E8", "21070809"], ["7E9", "21A7A8A9"]], "messages": ["010203040506070809"]},
+    {"name": "pending then answer", "id": "7BB", "frames": [["7BB", "037F2178"], ["7BB", "0361040A"]], "messages": ["7F2178", "61040A"]},
+    {"name": "missing frame", "id": "7BB", "frames": [["7BB", "1010000102030405"], ["7BB", "220D0E0F"]], "error": "unexpectedSequence"},
+    {"name": "cut short", "id": "7BB", "frames": [["7BB", "1010000102030405"], ["7BB", "21060708090A0B0C"]], "error": "incomplete"},
+    {"name": "consecutive frame alone", "id": "7BB", "frames": [["7BB", "21060708090A0B0C"]], "error": "malformed"},
+    {"name": "sequence wraps", "id": "7BB", "frames": [["7BB", "1078000000000000"], ["7BB", "2101010101010101"], ["7BB", "2202020202020202"], ["7BB", "2303030303030303"], ["7BB", "2404040404040404"], ["7BB", "2505050505050505"], ["7BB", "2606060606060606"], ["7BB", "2707070707070707"], ["7BB", "2808080808080808"], ["7BB", "2909090909090909"], ["7BB", "2A0A0A0A0A0A0A0A"], ["7BB", "2B0B0B0B0B0B0B0B"], ["7BB", "2C0C0C0C0C0C0C0C"], ["7BB", "2D0D0D0D0D0D0D0D"], ["7BB", "2E0E0E0E0E0E0E0E"], ["7BB", "2F0F0F0F0F0F0F0F"], ["7BB", "2010101010101010"], ["7BB", "2111111111111111"]], "messages": ["0000000000000101010101010102020202020202030303030303030404040404040405050505050505060606060606060707070707070708080808080808090909090909090A0A0A0A0A0A0A0B0B0B0B0B0B0B0C0C0C0C0C0C0C0D0D0D0D0D0D0D0E0E0E0E0E0E0E0F0F0F0F0F0F0F101010101010101111"]}
+  ]
+}

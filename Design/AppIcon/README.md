@@ -22,8 +22,8 @@ In dark mode that variant has a graphite background, with yellow headlights and 
 The light grille trim only appears on the two close views, front and front close-up (`trim` in `Views.swift`).
 
 `KangooZE.usdz` is the same model as a mesh, in metres. The body is 7% shorter and the wheels 7% larger than the real
-dimensions, so the shape reads better at small sizes (`SX` and `TYRE_R` in `kangoo.metal`). It has about 800,000 triangles;
-to show it in the app, export a lighter one: `render src --usdz output.usdz 20` (step in millimetres).
+dimensions, so the shape reads better at small sizes (`SX` and `TYRE_R` in `kangoo.metal`). It has about 800,000 triangles.
+The icon picker of the iOS app uses a lighter one, which `build.sh` exports too (`render src --usdz output.usdz 20`, step in millimetres).
 
 ## Layers
 

@@ -1,0 +1,17 @@
+{
+  "about": "Data after the echo for each probe answered; a probe not listed is refused.",
+  "cases": [
+    {"name": "LG by supplier", "ecu": "lbc", "answers": {"2180": "3238333030534145300000000000000000000000"}, "layout": "lbc.lg"},
+    {"name": "22 kWh LG by diagnostic version", "ecu": "lbc", "answers": {"2180": "3238333030454145300000000000000000000000"}, "layout": "lbc.lg22"},
+    {"name": "AESC by supplier", "ecu": "lbc", "answers": {"2180": "3238333030414235300000000000000000000000"}, "layout": "lbc.aesc"},
+    {"name": "LG by length", "ecu": "lbc", "answers": {"2104": "000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000"}, "layout": "lbc.lg"},
+    {"name": "AESC by length", "ecu": "lbc", "answers": {"2104": "0000000000000000000000000000"}, "layout": "lbc.aesc"},
+    {"name": "supplier wins over length", "ecu": "lbc", "answers": {"2180": "3238333030534145300000000000000000000000", "2104": "0000000000000000000000000000"}, "layout": "lbc.lg"},
+    {"name": "unknown battery", "ecu": "lbc", "answers": {"2180": "3238333030535A5A5A0000000000000000000000", "2104": "0000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000"}, "layout": null},
+    {"name": "7 kW charger", "ecu": "bcb", "answers": {"223026": "01CC"}, "layout": "bcb.7kw"},
+    {"name": "junction box charger", "ecu": "bcb", "answers": {"225063": "06"}, "layout": "bcb.jb2"},
+    {"name": "first charger", "ecu": "bcb", "answers": {"223105": "64"}, "layout": "bcb.gen1"},
+    {"name": "second inverter", "ecu": "peb", "answers": {"22700F": "008000"}, "layout": "peb.inv"},
+    {"name": "first inverter", "ecu": "peb", "answers": {"22302C": "0500"}, "layout": "peb.gen1"}
+  ]
+}

@@ -1,0 +1,26 @@
+{
+  "about": "What the console accepts.",
+  "cases": [
+    {"text": "ATI", "adapter": "ATI"},
+    {"text": " atrv ", "adapter": "ATRV"},
+    {"text": "at @1", "adapter": "AT@1"},
+    {"text": "STDI", "adapter": "STDI"},
+    {"text": "22 20 02", "vehicle": "222002"},
+    {"text": "2104", "vehicle": "2104"},
+    {"text": "19 02 af", "vehicle": "1902AF"},
+    {"text": "", "refusal": "empty"},
+    {"text": "   ", "refusal": "empty"},
+    {"text": "hello", "refusal": "notHex"},
+    {"text": "222", "refusal": "notHex"},
+    {"text": "2220022003200420", "refusal": "tooLong"},
+    {"text": "14FFFFFF", "refusal": "writesToTheVan"},
+    {"text": "04", "refusal": "writesToTheVan"},
+    {"text": "1003", "refusal": "writesToTheVan"},
+    {"text": "2E 20 02 00", "refusal": "writesToTheVan"},
+    {"text": "ATZ", "refusal": "changesTheAdapter"},
+    {"text": "ATH0", "refusal": "changesTheAdapter"},
+    {"text": "ATSH7E4", "refusal": "changesTheAdapter"},
+    {"text": "STPX", "refusal": "changesTheAdapter"},
+    {"text": "ATMA", "refusal": "changesTheAdapter"}
+  ]
+}

@@ -11,6 +11,7 @@ ICTOOL="$(xcode-select -p)/../Applications/Icon Composer.app/Contents/Executable
 
 swiftc -O src/main.swift src/Shapes.swift src/Views.swift src/MeshExport.swift -o "$TMP/render"
 "$TMP/render" src --usdz "$PWD/KangooZE.usdz"
+"$TMP/render" src --usdz "$PWD/../../iOS/ZEPilot/Van/KangooZE.usdz" 20   # version legere, pour le choix de l'icone dans l'app
 "$TMP/render" src "$TMP/layers" 1024 "$SPP" all
 python3 src/make_icons.py "$TMP/layers" icons
 

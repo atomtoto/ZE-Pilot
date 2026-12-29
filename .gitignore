@@ -1,0 +1,19 @@
+# macOS
+.DS_Store
+
+# Xcode and Swift Package Manager
+build/
+DerivedData/
+xcuserdata/
+*.xcuserstate
+.build/
+.swiftpm/
+
+# Android
+.gradle/
+.kotlin/
+.idea/
+local.properties
+*.jks
+*.keystore
+captures/

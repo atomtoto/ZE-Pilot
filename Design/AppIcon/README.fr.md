@@ -22,8 +22,8 @@ En mode sombre, cette variante passe sur fond graphite avec les phares et l'écl
 Les joncs clairs de la calandre n'apparaissent que sur les deux vues proches, face et gros plan (`trim` dans `Views.swift`).
 
 `KangooZE.usdz` est le même modèle en maillage, en mètres. La caisse est raccourcie de 7 % et les roues agrandies de 7 %
-par rapport aux cotes réelles, pour une silhouette plus lisible en petit (`SX` et `TYRE_R` dans `kangoo.metal`). Il compte environ 800 000 triangles ;
-pour l'afficher dans l'app, réexporter plus léger : `render src --usdz sortie.usdz 20` (pas en millimètres).
+par rapport aux cotes réelles, pour une silhouette plus lisible en petit (`SX` et `TYRE_R` dans `kangoo.metal`). Il compte environ 800 000 triangles.
+Le choix de l'icône dans l'app iOS en utilise un plus léger, que `build.sh` exporte aussi (`render src --usdz sortie.usdz 20`, pas en millimètres).
 
 ## Calques
 

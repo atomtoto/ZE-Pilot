@@ -1,0 +1,25 @@
+{
+  "about": "Text received from the adapter up to the prompt, and what it holds.",
+  "cases": [
+    {"name": "plain", "text": "7EC056220020D7D0000\r\r", "frames": [["7EC", "056220020D7D0000"]]},
+    {"name": "spaces and line feeds", "text": "7EC 05 62 20 02 0D 7D 00 00 \r\n\r\n", "frames": [["7EC", "056220020D7D0000"]]},
+    {"name": "echo", "command": "03222002", "text": "03222002\r7EC056220020D7D0000\r\r", "frames": [["7EC", "056220020D7D0000"]]},
+    {"name": "searching", "text": "SEARCHING...\r7EC056220020D7D0000\r\r", "frames": [["7EC", "056220020D7D0000"]]},
+    {"name": "searching glued", "text": "SEARCHING...7EC056220020D7D0000\r\r", "frames": [["7EC", "056220020D7D0000"]]},
+    {"name": "lower case and zero bytes", "text": "\u00007ec056220020d7d0000\r\u0000\r", "frames": [["7EC", "056220020D7D0000"]]},
+    {"name": "29-bit id", "text": "18DAF1100441000102\r", "frames": [["18DAF110", "0441000102"]]},
+    {"name": "headers off, long", "command": "2104", "text": "009\r0:616100105F90\r1:C8C8C8FFFFFFFF\r\r", "payload": "616100105F90C8C8C8"},
+    {"name": "no data", "text": "NO DATA\r\r", "failure": "noData"},
+    {"name": "searching then unable", "text": "SEARCHING...UNABLE TO CONNECT\r\r", "failure": "unableToConnect"},
+    {"name": "can error", "text": "CAN ERROR\r\r", "failure": "canError"},
+    {"name": "not understood", "text": "?\r\r", "failure": "unknownCommand"},
+    {"name": "stopped", "text": "STOPPED\r\r", "failure": "stopped"},
+    {"name": "buffer full after frames", "text": "7BB1010000102030405\rBUFFER FULL\r\r", "failure": "bufferFull"},
+    {"name": "receive error glued to a frame", "text": "7EC056220020D7D0000<RX ERROR\r\r", "failure": "rxError"},
+    {"name": "internal error", "text": "ERR94\r\r", "failure": "internalError"},
+    {"name": "low voltage reset", "text": "LV RESET\r\r", "failure": "lowVoltageReset"},
+    {"name": "flow control timeout", "text": "FC RX TIMEOUT\r\r", "failure": "flowControlTimeout"},
+    {"name": "adapter text", "command": "ATI", "text": "ELM327 v2.3\r\r", "lines": ["ELM327 v2.3"]},
+    {"name": "adapter text with echo", "command": "ATRV", "text": "ATRV\r12.6V\r\r", "lines": ["12.6V"]}
+  ]
+}

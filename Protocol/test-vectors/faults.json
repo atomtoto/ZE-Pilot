@@ -1,0 +1,14 @@
+{
+  "about": "Fault answers after the echo (59 02 or 57). Titles are the English names.",
+  "cases": [
+    {"name": "none", "format": "uds", "ecu": "evc", "data": "FF", "faults": []},
+    {"name": "two faults of the motor controller", "format": "uds", "ecu": "evc", "data": "FF0560162FC1558728", "faults": [{"code": "P0560-16", "active": true, "stored": true, "title": "12 V battery voltage", "failure": "Voltage too low", "highVoltage": false}, {"code": "U0155-87", "active": false, "stored": true, "title": "Communication with the dashboard", "failure": "Message missing", "highVoltage": false}]},
+    {"name": "numbered cell module", "format": "uds", "ecu": "lbc", "layout": "lbc.lg", "data": "FF33041709", "faults": [{"code": "P3304-17", "active": true, "stored": true, "title": "Cell overvoltage, module 3", "failure": "Voltage too high", "highVoltage": true}]},
+    {"name": "numbered from another start", "format": "uds", "ecu": "lbc", "layout": "lbc.lg", "data": "FF33C11108", "faults": [{"code": "P33C1-11", "active": false, "stored": true, "title": "Temperature sensor 14", "failure": "Short circuit to ground", "highVoltage": false}]},
+    {"name": "same code, other computer", "format": "uds", "ecu": "bcb", "layout": "bcb.7kw", "data": "FF06521308", "faults": [{"code": "P0652-13", "active": false, "stored": true, "title": "High-voltage interlock", "failure": "Open circuit", "highVoltage": true}]},
+    {"name": "name not published", "format": "uds", "ecu": "cluster", "data": "FF91230008", "faults": [{"code": "B1123-00", "active": false, "stored": true, "title": null, "failure": null, "highVoltage": false}]},
+    {"name": "empty record skipped", "format": "uds", "ecu": "evc", "data": "FF0000000004401A08", "faults": [{"code": "P0440-1A", "active": false, "stored": true, "title": "High-voltage insulation", "failure": "Resistance too low", "highVoltage": true}]},
+    {"name": "incomplete record", "format": "uds", "ecu": "evc", "data": "FF0560", "unreadable": true},
+    {"name": "old format", "format": "kwp", "ecu": "eps", "data": "02510120510241", "faults": [{"code": "C1101", "active": true, "stored": false, "title": null, "failure": null, "highVoltage": false}, {"code": "C1102", "active": false, "stored": true, "title": null, "failure": null, "highVoltage": false}]}
+  ]
+}

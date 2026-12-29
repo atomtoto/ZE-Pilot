@@ -3,7 +3,7 @@ import Metal
 import SceneKit
 import simd
 
-/// Maille le champ de distance (surface nets), cale les aretes sur les limites de matiere et ecrit un USDZ.
+/// Maille le champ de distance (surface nets), coupe les triangles sur les limites de matiere et ecrit un USDZ.
 func exportMesh(lib: MTLLibrary, dev: MTLDevice, queue: MTLCommandQueue, side: MTLTexture, face: MTLTexture, uniforms: Uniforms, step h: Float, to path: String) {
     struct GridInfo { var origin: SIMD4<Float>; var dim: SIMD4<UInt32> }
     func pipe(_ n: String) -> MTLComputePipelineState { try! dev.makeComputePipelineState(function: lib.makeFunction(name: n)!) }
@@ -68,25 +68,39 @@ func exportMesh(lib: MTLLibrary, dev: MTLDevice, queue: MTLCommandQueue, side: M
     }
     var pos = project(pts).0
 
-    // calage des sommets sur les limites de matiere
-    var ea: [SIMD4<Float>] = [], eb: [SIMD4<Float>] = [], ids: [(Int, Int)] = []
-    for t in tris { for (i, j) in [(t.x, t.y), (t.y, t.z), (t.z, t.x)] where i < j {
-        let a = pos[Int(i)], b = pos[Int(j)]
-        if a.w != b.w { ea.append(a); eb.append(b); ids.append((Int(i), Int(j))) }
+    // decoupe des triangles sur les limites de matiere : des bords nets meme avec un maillage leger
+    struct Edge: Hashable { var a: Int32, b: Int32; init(_ i: Int32, _ j: Int32) { a = min(i, j); b = max(i, j) } }
+    func material(_ i: Int32) -> Int { Int(pos[Int(i)].w + 0.5) }
+    var cuts = [Edge: Int32](), ea: [SIMD4<Float>] = [], eb: [SIMD4<Float>] = []
+    for t in tris { for (i, j) in [(t.x, t.y), (t.y, t.z), (t.z, t.x)] where material(i) != material(j) {
+        let e = Edge(i, j)
+        if cuts[e] == nil { cuts[e] = Int32(pos.count + ea.count); ea.append(pos[Int(e.a)]); eb.append(pos[Int(e.b)]) }
     } }
-    if !ids.isEmpty {
+    if !ea.isEmpty {
         let ba = dev.makeBuffer(bytes: ea, length: ea.count * 16)!, bb = dev.makeBuffer(bytes: eb, length: eb.count * 16)!
         run(pipe("crossEdges"), MTLSize(width: ea.count, height: 1, depth: 1), MTLSize(width: 64, height: 1, depth: 1)) {
             $0.setBytes(&u, length: MemoryLayout<Uniforms>.stride, index: 0); $0.setBuffer(ba, offset: 0, index: 1); $0.setBuffer(bb, offset: 0, index: 2)
         }
-        let c = ba.contents().bindMemory(to: SIMD4<Float>.self, capacity: ea.count)
-        var best = [Int: (Float, SIMD4<Float>)]()
-        for (k, e) in ids.enumerated() {
-            let near = c[k].w < 0.5 ? e.0 : e.1, d = simd_distance(c[k], SIMD4(pos[near].x, pos[near].y, pos[near].z, c[k].w))
-            if d < h * 0.55, d < best[near]?.0 ?? .infinity { best[near] = (d, c[k]) }
-        }
-        for (i, b) in best { pos[i] = SIMD4(b.1.x, b.1.y, b.1.z, pos[i].w) }
+        pos += UnsafeBufferPointer(start: ba.contents().bindMemory(to: SIMD4<Float>.self, capacity: ea.count), count: ea.count)
     }
+    var cls: [Int] = [], pieces: [SIMD3<Int32>] = []
+    for t in tris {
+        let v = [t.x, t.y, t.z], m = v.map(material)
+        func add(_ a: Int32, _ b: Int32, _ c: Int32, _ k: Int) { pieces.append([a, b, c]); cls.append(k) }
+        if m[0] == m[1], m[1] == m[2] { add(v[0], v[1], v[2], m[0]); continue }
+        if let k = (0..<3).first(where: { m[($0 + 1) % 3] == m[($0 + 2) % 3] }) {   // un sommet seul face aux deux autres
+            let a = v[k], b = v[(k + 1) % 3], c = v[(k + 2) % 3], ab = cuts[Edge(a, b)]!, ac = cuts[Edge(a, c)]!
+            add(a, ab, ac, m[k]); add(ab, b, c, m[(k + 1) % 3]); add(ab, c, ac, m[(k + 1) % 3])
+        } else {                                                                      // trois matieres : elles se rejoignent au centre
+            let center = Int32(pos.count)
+            pos.append((pos[Int(v[0])] + pos[Int(v[1])] + pos[Int(v[2])]) / 3)
+            for k in 0..<3 {
+                let next = cuts[Edge(v[k], v[(k + 1) % 3])]!, last = cuts[Edge(v[k], v[(k + 2) % 3])]!
+                add(v[k], next, center, m[k]); add(v[k], center, last, m[k])
+            }
+        }
+    }
+    tris = pieces
     // normales lissees, ponderees par l'aire des faces : pas de scintillement dans les rainures
     var nrm = [SIMD4<Float>](repeating: .zero, count: pos.count)
     for t in tris {
@@ -95,9 +109,6 @@ func exportMesh(lib: MTLLibrary, dev: MTLDevice, queue: MTLCommandQueue, side: M
         nrm[Int(t.x)] += n; nrm[Int(t.y)] += n; nrm[Int(t.z)] += n
     }
     for i in nrm.indices { let l = simd_length(nrm[i]); if l > 0 { nrm[i] /= l } }
-    // matiere de chaque triangle : lue en son centre
-    let centers = tris.map { t in (pos[Int(t.x)] + pos[Int(t.y)] + pos[Int(t.z)]) / 3 }
-    let cls = project(centers).0.map { Int($0.w + 0.5) }
 
     // SceneKit : y vers le haut, x du vehicule -> z (avant), y -> x
     func swizzle(_ v: SIMD4<Float>) -> SCNVector3 { SCNVector3(v.y, v.z, v.x) }
@@ -117,7 +128,8 @@ func exportMesh(lib: MTLLibrary, dev: MTLDevice, queue: MTLCommandQueue, side: M
         if idx.isEmpty { continue }
         let geo = SCNGeometry(sources: [SCNGeometrySource(vertices: vs), SCNGeometrySource(normals: ns)], elements: [SCNGeometryElement(indices: idx, primitiveType: .triangles)])
         let mat = SCNMaterial(); mat.name = m.0; mat.lightingModel = .physicallyBased
-        mat.diffuse.contents = CGColor(colorSpace: CGColorSpace(name: CGColorSpace.linearSRGB)!, components: [CGFloat(m.1.x), CGFloat(m.1.y), CGFloat(m.1.z), 1])!.converted(to: CGColorSpace(name: CGColorSpace.sRGB)!, intent: .defaultIntent, options: nil)!
+        // SceneKit ecrit les composantes sRGB telles quelles, et USD les lit comme lineaires : on donne donc les valeurs lineaires
+        mat.diffuse.contents = CGColor(srgbRed: CGFloat(m.1.x), green: CGFloat(m.1.y), blue: CGFloat(m.1.z), alpha: 1)
         mat.metalness.contents = NSNumber(value: m.2); mat.roughness.contents = NSNumber(value: m.3)
         geo.materials = [mat]; geo.name = m.0
         let node = SCNNode(geometry: geo); node.name = m.0; root.addChildNode(node)

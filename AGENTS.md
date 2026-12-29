@@ -7,15 +7,23 @@ Avoid creating unnecessary long docs/README.
 
 iOS and Android apps, and the protocol, to talk to a Renault Kangoo Z.E. over CAN through an OBD2 adapter.
 
-- **Status.** No app or protocol code yet, only the app icons. Add the build and test commands to this file along with the code they apply to.
-- **Vehicle safety.** This talks to a real car. Stay read-only: do not send anything that writes to an ECU, clears fault codes or actuates something unless the owner explicitly asks for it.
+- **Status.** Both apps are complete and tested on simulators only: nothing has been tried on a real adapter or van yet.
+- **Layout.** `Protocol` holds what both apps know about the van and the adapters, and the test vectors both must pass. `iOS/ZEPilotCore` and `Android/core` are the engines (adapter dialogue, decoding, demo van), without UI. Change the data in `Protocol`, never in code.
+- **Vehicle safety.** This talks to a real car. Stay read-only: do not send anything that writes to an ECU, clears fault codes or actuates something unless the owner explicitly asks for it. The owner allowed one exception in the apps: clearing the fault codes of one computer, after a confirmation and only when the van is stationary. Never clear codes on the real van as part of a test.
 - **No invented data.** Every CAN ID, PID, request, scaling factor and unit needs a source: a capture from the car or a cited reference. Mark what has not been verified on the car, and ask the owner about anything unknown.
-- **iOS and Android parity.** Every feature, screen, setting and command must exist in both apps, each built the native way for its platform. One that exists on a single platform is a gap to close, not a platform limitation. If a platform genuinely cannot do it, say so explicitly and ask the owner before leaving it out.
+- **iOS and Android parity.** Every feature, screen, setting and command must exist in both apps, each built the native way for its platform. One that exists on a single platform is a gap to close, not a platform limitation. If a platform genuinely cannot do it, say so explicitly and ask the owner before leaving it out. One exception, decided by the owner: the 3D app icon picker is only on iOS. Android keeps a list, with the same icons and the same blue or yellow color for the app.
 - **Trademark.** Do not use Renault's diamond logo. The icon's grille badge is a lightning bolt instead.
+
+# Build and test
+
+- iOS engine: `swift test --package-path iOS/ZEPilotCore`
+- iOS app, from `iOS`: `xcodebuild -project ZEPilot.xcodeproj -scheme ZEPilot -destination 'id=<UDID>' test`
+- Android, from `Android`: `./gradlew :core:test :app:testDebugUnitTest :app:lintDebug :app:assembleDebug`, then `./gradlew --stop`. `JAVA_HOME` can be the `Contents/jbr/Contents/Home` of Android Studio.
+- Debug builds of the iOS app open on a given screen with the launch arguments `demo=driving tab=battery van=ze22 accent=yellow`.
 
 # Icons
 
-`Design/AppIcon` holds the Icon Composer icons and the 3D model they come from (see its `README.md`). `icons/`, `previews/` and `KangooZE.usdz` are generated: do not edit them by hand. Change `src/`, then run `Design/AppIcon/build.sh` (`build.sh 48` for a quick try). It only needs Xcode.
+`Design/AppIcon` holds the Icon Composer icons and the 3D model they come from (see its `README.md`). `icons/`, `previews/` and `KangooZE.usdz` are generated: do not edit them by hand. Change `src/`, then run `Design/AppIcon/build.sh` (`build.sh 48` for a quick try). It only needs Xcode. It also exports `iOS/ZEPilot/Van/KangooZE.usdz`, the light model of the icon picker.
 
 # Android
 

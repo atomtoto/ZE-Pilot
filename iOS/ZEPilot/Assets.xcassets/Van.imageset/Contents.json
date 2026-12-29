@@ -1,0 +1,7 @@
+{
+  "images" : [
+    { "filename" : "Van.png", "idiom" : "universal" },
+    { "filename" : "Van-Dark.png", "idiom" : "universal", "appearances" : [ { "appearance" : "luminosity", "value" : "dark" } ] }
+  ],
+  "info" : { "author" : "xcode", "version" : 1 }
+}

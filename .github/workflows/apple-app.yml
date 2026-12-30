@@ -33,6 +33,10 @@ jobs:
         run: swift test --package-path iOS/ZEPilotCore
 
       - name: Test the app on the first iPhone simulator the runner offers
+        env:
+          # One test at a time: they speed up the van's clock, so on a busy runner their short
+          # timeouts and waits run out. Experimental in Swift Testing: the log shows whether it holds.
+          TEST_RUNNER_SWT_EXPERIMENTAL_MAXIMUM_PARALLELIZATION_WIDTH: "1"
         run: |
           set -euo pipefail
           device=$(xcrun simctl list devices available --json | python3 -c '
@@ -49,7 +53,6 @@ jobs:
           # A simulator that starts for the first time stays busy for a while.
           xcrun simctl bootstatus "$device" -b
           # The versions of the packages are the ones Xcode Cloud gets: those of Package.resolved.
-          # One test at a time: together, on the runner's simulator, they overrun their waits.
           xcodebuild test \
             -project iOS/ZEPilot.xcodeproj \
             -scheme ZEPilot \

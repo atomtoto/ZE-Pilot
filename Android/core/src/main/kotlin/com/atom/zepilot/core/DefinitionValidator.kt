@@ -32,6 +32,7 @@ internal class DefinitionValidator(private val file: DefinitionFile) {
         }
         validateIdentification(policy)
         validateClearChecks()
+        validateTwins()
         validateFaultNames()
     }
 
@@ -138,6 +139,19 @@ internal class DefinitionValidator(private val file: DefinitionFile) {
             "clearFaults: the speed must be checked"
         }
         knownSources(file.clearFaults.sources, "clearFaults")
+    }
+
+    /** Two values may stand for each other only if they measure the same thing. */
+    private fun validateTwins() {
+        unique("twin", file.twins.flatMap { it.signals })
+        // Each one is named after its computer when they differ.
+        val requested = file.requests.flatMap { it.signals }.groupBy { it.id }
+        for (twin in file.twins) {
+            val place = "twins ${twin.signals.joinToString()}"
+            check(twin.signals.size == 2 && twin.tolerance >= 0) { "$place: two values and a tolerance are needed" }
+            val found = twin.signals.map { requested[it] ?: fail("$place: each must be asked to a computer") }
+            check(found.flatten().map { it.unit }.toSet().size == 1) { "$place: the units differ" }
+        }
     }
 
     private fun validateFaultNames() {

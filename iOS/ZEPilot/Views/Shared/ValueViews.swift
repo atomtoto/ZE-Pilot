@@ -53,6 +53,8 @@ struct ValueRow: View {
     /// Replaces the name of the signal.
     var title: String?
     var showsReliability = false
+    /// A second line under the name.
+    var detail: String?
 
     @Environment(AppModel.self) private var model
 
@@ -75,6 +77,7 @@ struct ValueRow: View {
                 }
             } label: {
                 Text(title ?? signal.name.local)
+                if let detail { Text(detail) }
             }
         }
     }

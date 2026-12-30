@@ -155,9 +155,15 @@ private fun Reason(missing: Shown.Missing) {
     )
 }
 
-/** A value in a list: its name, what it is now, and how well it is known. */
+/** A value in a list: its name, what it is now, and how well it is known. [detail] goes under the name. */
 @Composable
-fun ValueRow(info: ValueInfo, modifier: Modifier = Modifier, id: String = info.id, onClick: () -> Unit) {
+fun ValueRow(
+    info: ValueInfo,
+    modifier: Modifier = Modifier,
+    id: String = info.id,
+    detail: String? = null,
+    onClick: () -> Unit,
+) {
     val app = LocalApp.current
     val shown = shown(info, id)
     val clickable = modifier.fillMaxWidth().clickable(role = Role.Button, onClick = onClick)
@@ -172,7 +178,12 @@ fun ValueRow(info: ValueInfo, modifier: Modifier = Modifier, id: String = info.i
         verticalAlignment = Alignment.CenterVertically,
     ) {
         NameAndValue(
-            name = { Text(name(info, id), style = MaterialTheme.typography.bodyLarge) },
+            name = {
+                Text(name(info, id), style = MaterialTheme.typography.bodyLarge)
+                if (detail != null) {
+                    Text(detail, color = MaterialTheme.colorScheme.onSurfaceVariant, style = MaterialTheme.typography.bodySmall)
+                }
+            },
             reason = { if (value.isNotEmpty() && shown is Shown.Missing) Reason(shown) },
             value = value,
             modifier = Modifier.weight(1f),

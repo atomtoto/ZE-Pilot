@@ -21,7 +21,7 @@ class SharedVectorsTest {
     fun everyVectorFileHasATest() {
         val tested = setOf(
             "ble-profiles", "console", "derived", "elm-replies", "faults", "isotp",
-            "layouts", "policy", "replies", "signals", "simulator",
+            "layouts", "policy", "replies", "signals", "simulator", "twins",
         )
         assertEquals(tested.map { "$it.json" }.toSet(), Protocol.vectorFiles())
     }
@@ -221,6 +221,16 @@ class SharedVectorsTest {
             val expected = case.entries("values")
             assertEquals(case.text("name"), expected.keys, derived.keys)
             for ((id, value) in expected) assertEquals(case.text("name"), value.number, derived.getValue(id), 0.0001)
+        }
+    }
+
+    @Test
+    fun twins() {
+        for (case in Protocol.vectors("twins")) {
+            val values = case.entries("values").mapValues { it.value.number }
+            val found = definition.distinctValues(case.list("ids").map { it.string }) { values[it] }
+            assertEquals(case.text("name"), case.list("shown").map { it.string }, found.ids)
+            assertEquals(case.text("name"), case.list("differing").map { it.string }.toSet(), found.differing)
         }
     }
 

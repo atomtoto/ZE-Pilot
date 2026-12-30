@@ -25,6 +25,7 @@ import Testing
         ("\"offset\": 0, \"length\": 2", "\"offset\": 1, \"length\": 2", "bytes past the minimum length"),
         ("\"offset\": 0, \"length\": 2", "\"offset\": 0, \"length\": 5", "wrong length"),
         ("\"scale\": 0.02", "\"scale\": 0", "wrong scale"),
+        ("\"lbc.outputLimit\"], \"tolerance\"", "\"battery.soc\"], \"tolerance\"", "the units differ"),
         ("\"readServices\": [\"19\"", "\"readServices\": [\"2E\"", "2E is not a read service"),
     ])
     func refusesAWrongDefinition(_ old: String, _ new: String, _ message: String) throws {

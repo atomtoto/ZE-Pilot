@@ -1,0 +1,12 @@
+{
+  "about": "Which lines the apps show when two computers report the same value. ids: the values a screen would show. values: those read now. shown: the lines left. differing: those shown with the name of their computer.",
+  "cases": [
+    {"name": "both pairs agree", "ids": ["battery.dischargeLimit", "lbc.outputLimit", "battery.chargeLimit", "lbc.inputLimit", "lbc.chargeLimit"], "values": {"battery.dischargeLimit": 66, "lbc.outputLimit": 66.2, "battery.chargeLimit": 43, "lbc.inputLimit": 43, "lbc.chargeLimit": 5.1}, "shown": ["battery.dischargeLimit", "battery.chargeLimit", "lbc.chargeLimit"], "differing": []},
+    {"name": "exactly the tolerance apart", "ids": ["battery.dischargeLimit", "lbc.outputLimit"], "values": {"battery.dischargeLimit": 66, "lbc.outputLimit": 65}, "shown": ["battery.dischargeLimit"], "differing": []},
+    {"name": "one pair differs", "ids": ["battery.dischargeLimit", "lbc.outputLimit", "battery.chargeLimit", "lbc.inputLimit", "lbc.chargeLimit"], "values": {"battery.dischargeLimit": 66, "lbc.outputLimit": 66.2, "battery.chargeLimit": 43, "lbc.inputLimit": 30, "lbc.chargeLimit": 5.1}, "shown": ["battery.dischargeLimit", "battery.chargeLimit", "lbc.inputLimit", "lbc.chargeLimit"], "differing": ["battery.chargeLimit", "lbc.inputLimit"]},
+    {"name": "only the battery computer answered", "ids": ["battery.dischargeLimit", "lbc.outputLimit", "battery.chargeLimit", "lbc.inputLimit"], "values": {"lbc.outputLimit": 66.2, "lbc.inputLimit": 43}, "shown": ["lbc.outputLimit", "lbc.inputLimit"], "differing": []},
+    {"name": "only the motor controller answered", "ids": ["battery.dischargeLimit", "lbc.outputLimit", "battery.chargeLimit", "lbc.inputLimit"], "values": {"battery.dischargeLimit": 66, "battery.chargeLimit": 43}, "shown": ["battery.dischargeLimit", "battery.chargeLimit"], "differing": []},
+    {"name": "nothing read yet", "ids": ["battery.dischargeLimit", "lbc.outputLimit", "battery.chargeLimit", "lbc.inputLimit", "lbc.chargeLimit"], "values": {}, "shown": ["battery.dischargeLimit", "battery.chargeLimit", "lbc.chargeLimit"], "differing": []},
+    {"name": "a twin the screen does not have", "ids": ["lbc.inputLimit"], "values": {"battery.chargeLimit": 43, "lbc.inputLimit": 43}, "shown": ["lbc.inputLimit"], "differing": []}
+  ]
+}

@@ -31,7 +31,10 @@ object ValueIds {
     const val MODULE_MAX = "lbc.temperatureMax"
     const val VIN = "vehicle.vin"
 
-    /** In pairs: the same limit as the vehicle computer, then the battery computer, report it. */
+    /**
+     * In pairs: the same limit as the motor controller, then the battery computer, report it.
+     * A pair that agrees takes one line.
+     */
     val BATTERY_LIMITS = listOf(DISCHARGE_LIMIT, "lbc.outputLimit", CHARGE_LIMIT, "lbc.inputLimit", "lbc.chargeLimit")
     val BATTERY_COUNTERS = listOf(
         "lbc.normalCharges", "lbc.quickCharges", "lbc.fullCharges", "lbc.partialCharges",

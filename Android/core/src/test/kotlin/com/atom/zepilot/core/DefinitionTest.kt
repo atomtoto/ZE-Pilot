@@ -45,6 +45,7 @@ class DefinitionTest {
             // Its request depends on the version of the computer, which is not looked for then.
             ("{\"signal\": \"vehicle.speed\", \"equals\": 0}, " to "{\"signal\": \"lbc.current\", \"equals\": 0}, ") to
                 "\"lbc.current\" cannot be requested",
+            ("\"lbc.outputLimit\"], \"tolerance\"" to "\"battery.soc\"], \"tolerance\"") to "the units differ",
             ("{\"id\": \"ze22\"" to "{\"id\": \"ze22b\"") to "variant ze22 is missing",
         )
         for ((change, reason) in mistakes) {

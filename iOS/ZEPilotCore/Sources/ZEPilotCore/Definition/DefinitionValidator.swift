@@ -14,6 +14,7 @@ struct DefinitionValidator {
         }
         try validateIdentification()
         try validateClearChecks()
+        try validateTwins()
     }
 
     /// A service that could write must not go unnoticed, even if the policy would ignore it.
@@ -110,6 +111,19 @@ struct DefinitionValidator {
         }
         let includesSpeed = definition.clearChecks.contains { $0.signalId == KnownSignal.speed }
         try require(includesSpeed, "clearFaults: \(KnownSignal.speed) must be checked")
+    }
+
+    /// Two values may stand for each other only if they measure the same thing.
+    private func validateTwins() throws(DefinitionError) {
+        try requireUnique(definition.twins.flatMap(\.signals), "twin")
+        for twin in definition.twins {
+            let place = "twins \(twin.signals.joined(separator: ", "))"
+            try require(twin.signals.count == 2 && twin.tolerance >= 0, "\(place): two values and a tolerance are needed")
+            let origins = twin.signals.map(definition.origins(of:))
+            // Each one is named after its computer when they differ.
+            try require(origins.allSatisfy { $0.contains { $0.ecuId != nil } }, "\(place): each must be asked to a computer")
+            try require(Set(origins.flatMap { $0.map(\.signal.unit) }).count == 1, "\(place): the units differ")
+        }
     }
 
     // MARK: Requirements

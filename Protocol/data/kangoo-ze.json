@@ -1668,6 +1668,10 @@
     "sources": ["kzs", "ecu"]
   },
   "clearFaults": {"checks": [{"signal": "vehicle.speed", "equals": 0}, {"signal": "charge.mode", "equals": 0}, {"signal": "vehicle.gear", "oneOf": [1, 3]}], "sources": ["ecu"]},
+  "twins": [
+    {"signals": ["battery.dischargeLimit", "lbc.outputLimit"], "tolerance": 1},
+    {"signals": ["battery.chargeLimit", "lbc.inputLimit"], "tolerance": 1}
+  ],
   "faultNames": {
     "sources": ["ecu"],
     "entries": [

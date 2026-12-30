@@ -11,6 +11,7 @@ public struct VehicleDefinition: Sendable {
     public let broadcasts: [BroadcastDefinition]
     public let identification: IdentificationDefinition
     public let clearChecks: [ClearCheckDefinition]
+    public let twins: [TwinDefinition]
     public let faultCatalog: FaultCatalog
     public let policy: RequestPolicy
 
@@ -35,6 +36,7 @@ public struct VehicleDefinition: Sendable {
         broadcasts = file.broadcasts
         identification = file.identification
         clearChecks = file.clearFaults.checks
+        twins = file.twins
         var failureTypes: [UInt8: LocalizedText] = [:]
         for (text, name) in file.failureTypes {
             failureTypes[try Self.byte(text, in: "failureTypes")] = name
@@ -140,6 +142,7 @@ struct DefinitionFile: Decodable {
     let broadcasts: [BroadcastDefinition]
     let identification: IdentificationDefinition
     let clearFaults: ClearFaults
+    let twins: [TwinDefinition]
     let faultNames: FaultNames
     let failureTypes: [String: LocalizedText]
 }

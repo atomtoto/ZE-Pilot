@@ -23,13 +23,16 @@ import androidx.compose.ui.unit.dp
 import com.atom.zepilot.R
 import com.atom.zepilot.core.DerivedValues
 import com.atom.zepilot.core.ReadingStatus
+import com.atom.zepilot.core.RequestDefinition
 import com.atom.zepilot.core.SignalIds
+import com.atom.zepilot.core.distinctValues
 import com.atom.zepilot.model.AppModel
 import com.atom.zepilot.model.Cells
 import com.atom.zepilot.model.ChargeLog
 import com.atom.zepilot.model.ValueCatalog
 import com.atom.zepilot.model.ValueCategory
 import com.atom.zepilot.model.ValueIds
+import com.atom.zepilot.model.ValueInfo
 import com.atom.zepilot.ui.LocalApp
 import com.atom.zepilot.ui.LocalFormatter
 import com.atom.zepilot.ui.components.CardColumn
@@ -109,17 +112,31 @@ private fun LazyListScope.section(title: Int, content: @Composable () -> Unit) {
     }
 }
 
-/** What this van cannot give is left out: the list of all values says why. */
+/**
+ * What this van cannot give is left out: the list of all values says why. A value two computers
+ * agree on appears once.
+ */
 @Composable
 private fun Rows(ids: List<String>, onValue: (String) -> Unit, header: @Composable () -> Unit = {}) {
     val app = LocalApp.current
     val values = ids.mapNotNull { app.values[it] }.filter {
         it.isProvided(app.layouts) && app.signals[it.id].reading?.status != ReadingStatus.UNSUPPORTED
     }
+    val distinct = app.definition.distinctValues(values.map { it.id }) { app.signals[it].value }
     CardColumn {
         header()
-        for (info in values) ValueRow(info) { onValue(info.id) }
+        for (info in values.filter { it.id in distinct.ids }) {
+            val computer = if (info.id in distinct.differing) computerName(info) else null
+            ValueRow(info, detail = computer) { onValue(info.id) }
+        }
     }
+}
+
+@Composable
+private fun computerName(info: ValueInfo): String? {
+    val app = LocalApp.current
+    val request = info.origins(app.layouts).firstOrNull()?.source as? RequestDefinition ?: return null
+    return app.definition.ecu(request.ecu)?.let { textOf(it.name) }
 }
 
 /** The version of the battery computer. Until it is known, the values that depend on it are missing. */

@@ -66,6 +66,22 @@ import Testing
         }
     }
 
+    struct TwinCase: Decodable, CustomTestStringConvertible {
+        let name: String
+        let ids: [String]
+        let values: [String: Double]
+        let shown: [String]
+        let differing: [String]
+        var testDescription: String { name }
+    }
+
+    @Test(arguments: ProtocolFiles.cases("twins", as: TwinCase.self))
+    func twins(_ vector: TwinCase) {
+        let found = definition.distinctValues(vector.ids) { vector.values[$0] }
+        #expect(found.ids == vector.shown)
+        #expect(found.differing == Set(vector.differing))
+    }
+
     struct FaultCase: Decodable, CustomTestStringConvertible {
         struct Expected: Decodable {
             let code: String

@@ -9,7 +9,8 @@ struct BatteryView: View {
     static let temperatures = [
         SignalID.batteryTemperature, SignalID.warmestPoint, "lbc.temperatureMin", "lbc.temperatureMean", "lbc.temperatureMax",
     ]
-    /// In pairs: the same limit as the vehicle computer, then the battery computer, report it.
+    /// In pairs: the same limit as the motor controller, then the battery computer, report it.
+    /// A pair that agrees takes one line.
     static let limits = ["battery.dischargeLimit", "lbc.outputLimit", "battery.chargeLimit", "lbc.inputLimit", "lbc.chargeLimit"]
     static let counters = [
         "lbc.normalCharges", "lbc.quickCharges", "lbc.fullCharges", "lbc.partialCharges",
@@ -75,7 +76,8 @@ private struct SummarySection: View {
     }
 }
 
-/// A list of values that disappears when this battery gives none of them.
+/// A list of values that disappears when this battery gives none of them. A value two computers
+/// agree on appears once.
 private struct ValuesSection: View {
     let title: LocalizedStringResource
     let ids: [String]
@@ -83,10 +85,23 @@ private struct ValuesSection: View {
     @Environment(AppModel.self) private var model
 
     var body: some View {
-        let signals = ids.compactMap(model.library.signal).filter { $0.isOffered(for: model.connection.layouts) }
+        let offered = ids.compactMap(model.library.signal).filter { $0.isOffered(for: model.connection.layouts) }
+        let distinct = model.library.definition.distinctValues(offered.map(\.id)) { model.connection.values[$0].value }
+        let signals = offered.filter { distinct.ids.contains($0.id) }
         if !signals.isEmpty {
-            Section { ForEach(signals) { ValueRow(signal: $0) } } header: { Text(title) }
+            Section {
+                ForEach(signals) { signal in
+                    ValueRow(signal: signal, detail: distinct.differing.contains(signal.id) ? computer(of: signal) : nil)
+                }
+            } header: {
+                Text(title)
+            }
         }
+    }
+
+    private func computer(of signal: SignalInfo) -> String? {
+        let ecuId = signal.origins(for: model.connection.layouts).first?.ecuId
+        return ecuId.flatMap(model.library.definition.ecu)?.name.local
     }
 }
 

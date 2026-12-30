@@ -78,6 +78,7 @@ class VehicleDefinition internal constructor(file: DefinitionFile) {
     val broadcasts: List<BroadcastDefinition> = file.broadcasts
     val identification: IdentificationDefinition = file.identification
     val clearChecks: List<ClearCheckDefinition> = file.clearFaults.checks
+    val twins: List<TwinDefinition> = file.twins
     val faultCatalog: FaultCatalog = FaultCatalog(file.faultNames.entries, file.failureTypes)
     val policy: RequestPolicy = RequestPolicy(file.policy.readServices.map { it[0] }.toSet(), file.ecus)
 
@@ -137,6 +138,7 @@ internal class DefinitionFile(
     val broadcasts: List<BroadcastDefinition>,
     val identification: IdentificationDefinition,
     val clearFaults: ClearFaultsFile,
+    val twins: List<TwinDefinition>,
     val faultNames: FaultNamesFile,
     val failureTypes: Map<String, LocalizedText>,
 )

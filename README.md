@@ -32,4 +32,12 @@ Bluetooth Classic adapters are not supported: iOS does not let apps use them.
 
 Both apps read the same description of the van and pass the same test vectors: see [`Protocol`](Protocol/README.md).
 
+## Shared with Atom's other apps
+
+About Me, feedback, support and the app icon preview come from [Atom-Shared](https://github.com/atomtoto/Atom-Shared). After updating the package in Xcode, run `python3 scripts/sync-atom-shared.py` to bring the Android app up to date, and commit the result.
+
+## Release
+
+Run **TestFlight** or **Release** in GitHub Actions. Xcode Cloud builds the iPhone app; a release also puts the signed Android app on GitHub. Set up as in [Atom-Shared](https://github.com/atomtoto/Atom-Shared#releases): the secrets `ASC_KEY_ID`, `ASC_ISSUER_ID` and `ASC_PRIVATE_KEY`, and an Xcode Cloud workflow started by `ci/` tags. For Android, add `ANDROID_KEYSTORE_B64` (the keystore in Base64), `ANDROID_STORE_PASSWORD`, `ANDROID_KEY_ALIAS` and `ANDROID_KEY_PASSWORD`.
+
 ZE Pilot is not affiliated with Renault.

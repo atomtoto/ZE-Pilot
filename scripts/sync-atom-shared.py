@@ -5,9 +5,9 @@ The iOS app shows Atom-Shared's About Me, feedback and support pages. Android ha
 filled with the same texts, links and pictures, which this script writes from the Atom-Shared
 revision the Xcode project pins. It also copies the settings of the iOS feedback form.
 
-    python3 Scripts/sync-atom-shared.py            # write the generated files
-    python3 Scripts/sync-atom-shared.py --check    # fail when they are out of date
-    python3 Scripts/sync-atom-shared.py --source <Atom-Shared checkout>
+    python3 scripts/sync-atom-shared.py            # write the generated files
+    python3 scripts/sync-atom-shared.py --check    # fail when they are out of date
+    python3 scripts/sync-atom-shared.py --source <Atom-Shared checkout>
 """
 
 from __future__ import annotations
@@ -305,7 +305,7 @@ def android_text(value: str) -> str:
 def strings_file(revision: str, language: str, entries: list[tuple[str, str, bool]]) -> str:
     lines = [
         '<?xml version="1.0" encoding="utf-8"?>',
-        f"<!-- Generated from Atom-Shared {revision[:7]} by Scripts/sync-atom-shared.py. Do not edit. -->",
+        f"<!-- Generated from Atom-Shared {revision[:7]} by scripts/sync-atom-shared.py. Do not edit. -->",
         "<resources>",
     ]
     for name, value, translatable in entries:
@@ -323,7 +323,7 @@ def vector(source: Path, revision: str) -> str:
     width, height = box.groups()
     return "\n".join([
         '<?xml version="1.0" encoding="utf-8"?>',
-        f"<!-- Generated from Atom-Shared {revision[:7]} by Scripts/sync-atom-shared.py. Do not edit. -->",
+        f"<!-- Generated from Atom-Shared {revision[:7]} by scripts/sync-atom-shared.py. Do not edit. -->",
         '<vector xmlns:android="http://schemas.android.com/apk/res/android"',
         f'    android:width="{width}dp" android:height="{height}dp"',
         f'    android:viewportWidth="{width}" android:viewportHeight="{height}">',
@@ -366,7 +366,7 @@ def kotlin_file(revision: str, page: dict, app: dict, support_emoji: str, settin
         for item in page["apps"]
     ]
     return "\n".join([
-        f"// Generated from Atom-Shared {revision[:7]} by Scripts/sync-atom-shared.py. Do not edit.",
+        f"// Generated from Atom-Shared {revision[:7]} by scripts/sync-atom-shared.py. Do not edit.",
         "",
         "package com.atom.zepilot.ui.about",
         "",
@@ -474,7 +474,7 @@ def main() -> int:
         for path in stale + obsolete:
             print(f"sync-atom-shared: {path.relative_to(REPO)} is out of date", file=sys.stderr)
         if stale or obsolete:
-            print("sync-atom-shared: run `python3 Scripts/sync-atom-shared.py` and commit the result.", file=sys.stderr)
+            print("sync-atom-shared: run `python3 scripts/sync-atom-shared.py` and commit the result.", file=sys.stderr)
             return 1
         print(f"sync-atom-shared: the Android app matches Atom-Shared {revision[:7]}")
         return 0

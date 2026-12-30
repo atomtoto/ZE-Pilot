@@ -1,0 +1,54 @@
+name: Build and test ZE Pilot
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - 'iOS/**'
+      - 'Protocol/**'
+      - '.github/workflows/apple-app.yml'
+  pull_request:
+    paths:
+      - 'iOS/**'
+      - 'Protocol/**'
+      - '.github/workflows/apple-app.yml'
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    name: iOS
+    runs-on: macos-26
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+
+      - name: Show the Xcode in use
+        run: xcodebuild -version
+
+      - name: Test the engine
+        run: swift test --package-path iOS/ZEPilotCore
+
+      - name: Test the app on the first iPhone simulator the runner offers
+        run: |
+          set -euo pipefail
+          device=$(xcrun simctl list devices available --json | python3 -c '
+          import json, sys
+          devices = json.load(sys.stdin)["devices"]
+          for runtime in sorted(devices, reverse=True):
+              for device in devices[runtime]:
+                  if device["name"].startswith("iPhone"):
+                      print(device["udid"])
+                      raise SystemExit
+          raise SystemExit("no iPhone simulator")
+          ')
+          echo "Testing on $device"
+          # The versions of the packages are the ones Xcode Cloud gets: those of Package.resolved.
+          xcodebuild test \
+            -project iOS/ZEPilot.xcodeproj \
+            -scheme ZEPilot \
+            -destination "id=$device" \
+            -onlyUsePackageVersionsFromResolvedFile \
+            CODE_SIGNING_ALLOWED=NO

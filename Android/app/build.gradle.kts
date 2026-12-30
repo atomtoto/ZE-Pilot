@@ -3,6 +3,9 @@ plugins {
     alias(libs.plugins.kotlin.compose)
 }
 
+// The release workflow gives the key and the version. Without them, a release build stays unsigned.
+val uploadKey = providers.environmentVariable("ZEPILOT_ANDROID_KEYSTORE").orNull?.takeIf { it.isNotEmpty() }
+
 android {
     namespace = "com.atom.zepilot"
     compileSdk = 37
@@ -11,14 +14,26 @@ android {
         applicationId = "com.atom.zepilot"
         minSdk = 28
         targetSdk = 36
-        versionCode = 1
-        versionName = "0.1"
+        versionCode = providers.gradleProperty("zepilotVersionCode").map(String::toInt).getOrElse(1)
+        versionName = providers.gradleProperty("zepilotVersionName").getOrElse("0.1")
+    }
+
+    signingConfigs {
+        if (uploadKey != null) {
+            create("release") {
+                storeFile = file(uploadKey)
+                storePassword = providers.environmentVariable("ZEPILOT_ANDROID_STORE_PASSWORD").get()
+                keyAlias = providers.environmentVariable("ZEPILOT_ANDROID_KEY_ALIAS").get()
+                keyPassword = providers.environmentVariable("ZEPILOT_ANDROID_KEY_PASSWORD").get()
+            }
+        }
     }
 
     buildTypes {
         release {
             isMinifyEnabled = true
             isShrinkResources = true
+            signingConfig = signingConfigs.findByName("release")
             proguardFiles(getDefaultProguardFile("proguard-android-optimize.txt"), "proguard-rules.pro")
         }
     }

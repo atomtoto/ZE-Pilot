@@ -1,4 +1,4 @@
-// Generated from Atom-Shared c13ab31 by scripts/sync-atom-shared.py. Do not edit.
+// Generated from Atom-Shared e5404de by scripts/sync-atom-shared.py. Do not edit.
 
 package com.atom.zepilot.ui.about
 

@@ -432,8 +432,8 @@
 			isa = XCRemoteSwiftPackageReference;
 			repositoryURL = "https://github.com/atomtoto/Atom-Shared.git";
 			requirement = {
-				kind = revision;
-				revision = c13ab31bd8d8813e15c4e34b22dce50145d7b774;
+				kind = upToNextMajorVersion;
+				minimumVersion = 1.0.17;
 			};
 		};
 /* End XCRemoteSwiftPackageReference section */

@@ -46,10 +46,14 @@ jobs:
           raise SystemExit("no iPhone simulator")
           ')
           echo "Testing on $device"
+          # A simulator that starts for the first time stays busy for a while.
+          xcrun simctl bootstatus "$device" -b
           # The versions of the packages are the ones Xcode Cloud gets: those of Package.resolved.
+          # One test at a time: together, on the runner's simulator, they overrun their waits.
           xcodebuild test \
             -project iOS/ZEPilot.xcodeproj \
             -scheme ZEPilot \
             -destination "id=$device" \
             -onlyUsePackageVersionsFromResolvedFile \
+            -parallel-testing-enabled NO \
             CODE_SIGNING_ALLOWED=NO

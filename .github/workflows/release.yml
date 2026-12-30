@@ -53,7 +53,7 @@ jobs:
       contents: write
     uses: atomtoto/Atom-Shared/.github/workflows/apple-build.yml@main
     with:
-      bundle_id: atom.ze-pilot
+      bundle_id: atom.zepilot
       release: true
       bump: ${{ inputs.bump }}
       three_part_version: true
@@ -80,7 +80,7 @@ jobs:
           IOS_BUILD: ${{ needs.apple.outputs.ios_build }}
           WHAT_TO_TEST: ${{ needs.apple.outputs.what_to_test }}
         run: |
-          appstore.py distribute --bundle-id atom.ze-pilot --version "$VERSION" --ios-build "$IOS_BUILD" \
+          appstore.py distribute --bundle-id atom.zepilot --version "$VERSION" --ios-build "$IOS_BUILD" \
             --what-to-test="$WHAT_TO_TEST" --store app-store
 
   # The Android app gets the version and the build number of the iOS one.

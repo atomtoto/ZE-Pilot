@@ -33,7 +33,7 @@ jobs:
       contents: write
     uses: atomtoto/Atom-Shared/.github/workflows/apple-testflight.yml@main
     with:
-      bundle_id: atom.ze-pilot
+      bundle_id: atom.zepilot
       three_part_version: true
       testers: ${{ inputs.testers }}
       what_to_test: ${{ inputs.what_to_test }}

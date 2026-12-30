@@ -34,7 +34,7 @@ internal object AtomShared {
     )
 
     /** Of the feedback form: the same as in the iOS app. */
-    val formspreeEndpoint: String? = null
+    val formspreeEndpoint: String? = "https://formspree.io/f/mrpkjnaz"
     const val SUPPORT_EMAIL = "atom.dejonghe@ecomail.fr"
     const val GITHUB_REPOSITORY = "atomtoto/ZE-Pilot"
     const val GITHUB_REPOSITORY_IS_PUBLIC = true

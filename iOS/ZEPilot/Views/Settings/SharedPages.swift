@@ -3,9 +3,8 @@ import SwiftUI
 
 /// What ZE Pilot fills in for the feedback form of Atom's apps.
 enum AppFeedback {
-    /// The Formspree form of ZE Pilot. `nil` until it exists: the form then keeps Send off, and
-    /// offers a GitHub issue and an email instead.
-    static let formspreeEndpoint: URL? = nil
+    /// The Formspree form of ZE Pilot.
+    static let formspreeEndpoint: URL? = URL(string: "https://formspree.io/f/mrpkjnaz")
 
     static var destination: FeedbackDestination {
         FeedbackDestination(

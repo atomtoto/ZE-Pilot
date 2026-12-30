@@ -9,7 +9,8 @@ struct BatteryView: View {
     static let temperatures = [
         SignalID.batteryTemperature, SignalID.warmestPoint, "lbc.temperatureMin", "lbc.temperatureMean", "lbc.temperatureMax",
     ]
-    static let limits = ["battery.dischargeLimit", "battery.chargeLimit", "lbc.inputLimit", "lbc.outputLimit", "lbc.chargeLimit"]
+    /// In pairs: the same limit as the vehicle computer, then the battery computer, report it.
+    static let limits = ["battery.dischargeLimit", "lbc.outputLimit", "battery.chargeLimit", "lbc.inputLimit", "lbc.chargeLimit"]
     static let counters = [
         "lbc.normalCharges", "lbc.quickCharges", "lbc.fullCharges", "lbc.partialCharges",
         SignalID.consumedTotal, "lbc.energyTotal", "lbc.distance",

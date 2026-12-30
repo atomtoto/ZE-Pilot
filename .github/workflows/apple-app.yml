@@ -25,8 +25,16 @@ jobs:
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
 
-      - name: Show the Xcode in use
-        run: xcodebuild -version
+      # The project is made with Xcode 27, and the compiler of the runner's default Xcode crashes on
+      # the engine: take the newest one installed.
+      - name: Use the newest Xcode
+        run: |
+          set -euo pipefail
+          ls -d /Applications/Xcode*.app
+          newest=$(ls -d /Applications/Xcode_[0-9]*.app | sort -V | tail -1)
+          sudo xcode-select --switch "$newest"
+          xcodebuild -version
+          echo "::notice::Building with $newest; installed: $(ls -d /Applications/Xcode_[0-9]*.app | xargs -n1 basename | tr '\n' ' ')"
 
       - name: Test the engine
         run: swift test --package-path iOS/ZEPilotCore

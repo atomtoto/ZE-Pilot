@@ -2805,6 +2805,17 @@
         }
       }
     },
+    "Shows the photo full screen" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Affiche la photo en plein écran"
+          }
+        }
+      }
+    },
     "Side" : {
       "extractionState" : "manual",
       "localizations" : {

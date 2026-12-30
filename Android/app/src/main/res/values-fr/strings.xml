@@ -7,6 +7,7 @@
     <string name="settings">Réglages</string>
     <string name="done">OK</string>
     <string name="cancel">Annuler</string>
+    <string name="close">Fermer</string>
     <string name="back">Retour</string>
     <string name="share">Partager</string>
     <string name="delete">Supprimer</string>
@@ -92,6 +93,7 @@
     <string name="welcome_plug_2">Branchez l’adaptateur et mettez le contact.</string>
     <string name="welcome_plug_3">Débranchez-le en quittant le van, pour qu’il ne vide pas la batterie 12 V.</string>
     <string name="welcome_plug_photo">Dans la console centrale, les flèches désignent le petit cache sous le bouton ECO, qui couvre la prise de diagnostic.</string>
+    <string name="welcome_plug_photo_open">Afficher la photo en plein écran</string>
     <string name="welcome_safe">ZE Pilot lit le van. Il ne modifie rien, sauf si vous lui demandez d’effacer des codes défaut.</string>
     <string name="welcome_connect">Connecter mon adaptateur</string>
     <string name="welcome_demo">Essayer la démo</string>

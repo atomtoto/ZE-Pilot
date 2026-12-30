@@ -46,19 +46,14 @@ private struct WelcomeHeader: View {
 private struct PlugInPage: View {
     @Environment(AppModel.self) private var model
     @Environment(Navigation.self) private var navigation
+    @State private var isShowingSource = false
 
     var body: some View {
         List {
             Section {
                 VStack(alignment: .leading, spacing: 12) {
                     Label("Find the diagnostic socket between the two front seats, under a small cover.", systemImage: "carseat.left")
-                    Image(.diagnosticSocket)
-                        .resizable()
-                        .scaledToFit()
-                        .frame(maxWidth: 360)
-                        .clipShape(.rect(cornerRadius: 12))
-                        .accessibilityLabel("Centre console: the arrows point to the small cover under the ECO button, which hides the diagnostic socket.")
-                        .frame(maxWidth: .infinity)
+                    SocketPhoto { isShowingSource = true }
                 }
                 Label("Plug in the adapter and switch on the ignition.", systemImage: "key")
                 Label(
@@ -71,6 +66,9 @@ private struct PlugInPage: View {
             }
         }
         .navigationTitle("Plug in the adapter")
+        .fullScreenCover(isPresented: $isShowingSource) {
+            SocketSourcePhoto()
+        }
         .safeAreaBar(edge: .bottom) {
             VStack(spacing: 12) {
                 Button { navigation.sheet = .connection } label: { Text("Connect My Adapter").frame(maxWidth: .infinity) }
@@ -87,5 +85,44 @@ private struct PlugInPage: View {
             .padding()
             .barTextSize()
         }
+    }
+}
+
+/// The photo of the diagnostic socket. A tap shows the uncropped photo full screen.
+private struct SocketPhoto: View {
+    let showSource: () -> Void
+
+    var body: some View {
+        Button(action: showSource) {
+            Image(.diagnosticSocket)
+                .resizable()
+                .scaledToFit()
+                .clipShape(.rect(cornerRadius: 12))
+        }
+        .buttonStyle(.plain)
+        .frame(maxWidth: .infinity)
+        .accessibilityLabel("Centre console: the arrows point to the small cover under the ECO button, which hides the diagnostic socket.")
+        .accessibilityHint("Shows the photo full screen")
+    }
+}
+
+/// The photo as it was taken, uncropped, on a full screen.
+private struct SocketSourcePhoto: View {
+    @Environment(\.dismiss) private var dismiss
+
+    var body: some View {
+        NavigationStack {
+            Image(.diagnosticSocketSource)
+                .resizable()
+                .scaledToFit()
+                .frame(maxWidth: .infinity, maxHeight: .infinity)
+                .accessibilityLabel("Centre console: the arrows point to the small cover under the ECO button, which hides the diagnostic socket.")
+                .toolbar {
+                    ToolbarItem(placement: .cancellationAction) {
+                        Button("Close", systemImage: "xmark") { dismiss() }
+                    }
+                }
+        }
+        .preferredColorScheme(.dark)
     }
 }

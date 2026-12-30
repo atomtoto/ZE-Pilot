@@ -8,6 +8,7 @@
     <string name="settings">Settings</string>
     <string name="done">Done</string>
     <string name="cancel">Cancel</string>
+    <string name="close">Close</string>
     <string name="back">Back</string>
     <string name="share">Share</string>
     <string name="delete">Delete</string>
@@ -93,6 +94,7 @@
     <string name="welcome_plug_2">Plug in the adapter and switch on the ignition.</string>
     <string name="welcome_plug_3">Unplug it when you leave the van, so that it does not drain the 12 V battery.</string>
     <string name="welcome_plug_photo">Centre console: the arrows point to the small cover under the ECO button, which hides the diagnostic socket.</string>
+    <string name="welcome_plug_photo_open">Show the photo full screen</string>
     <string name="welcome_safe">ZE Pilot reads the van. It changes nothing, unless you ask it to clear fault codes.</string>
     <string name="welcome_connect">Connect My Adapter</string>
     <string name="welcome_demo">Try the Demo</string>

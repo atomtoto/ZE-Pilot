@@ -1,0 +1,40 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Generated from Atom-Shared c13ab31 by scripts/sync-atom-shared.py. Do not edit. -->
+<resources>
+    <string name="atom_about_title">À propos de moi</string>
+    <string name="atom_about_greeting">Salut, moi c\'est Atom !</string>
+    <string name="atom_about_intro">Je suis étudiant à l\'INSA Lyon et la personne derrière ZE Pilot.</string>
+    <string name="atom_about_links">Mes liens</string>
+    <string name="atom_about_portfolio">Portfolio</string>
+    <string name="atom_about_apps">Mes autres apps</string>
+    <string name="atom_about_thanks">Merci d’essayer ZE Pilot. Un rapport de bug, une idée ou quelques mots gentils sont toujours les bienvenus !</string>
+    <string name="atom_about_feedback">Dites bonjour ou partagez une idée</string>
+    <string name="atom_support_title">Soutenir ZE Pilot</string>
+    <string name="atom_support_greeting">Merci d\'utiliser ZE Pilot !</string>
+    <string name="atom_support_intro">Je suis étudiant et je développe cette app seul. Si elle vous plaît, voici comment m\'aider.</string>
+    <string name="atom_support_spread">Faire connaître l\'app</string>
+    <string name="atom_support_share">Partager ZE Pilot</string>
+    <string name="atom_support_star">Mettre une étoile sur GitHub</string>
+    <string name="atom_support_free">C\'est gratuit, et cela aide d\'autres personnes à découvrir l\'app.</string>
+    <string name="atom_feedback_title">Commentaires</string>
+    <string name="atom_feedback_message">Votre commentaire</string>
+    <string name="atom_feedback_address">Adresse e-mail (facultative)</string>
+    <string name="atom_feedback_sent_to">Votre message et votre adresse e-mail facultative sont envoyés à Formspree. Indiquez une adresse e-mail si vous souhaitez recevoir une réponse.</string>
+    <string name="atom_feedback_send">Envoyer</string>
+    <string name="atom_feedback_sending">Envoi…</string>
+    <string name="atom_feedback_unconfigured">L\'envoi de commentaires n\'est pas encore configuré.</string>
+    <string name="atom_feedback_success">Votre commentaire a bien été accepté. Merci !</string>
+    <string name="atom_feedback_failure">Le commentaire n\'a pas pu être envoyé. Veuillez réessayer.</string>
+    <string name="atom_feedback_other">Autres moyens d\'envoyer un commentaire</string>
+    <string name="atom_feedback_issue">Ouvrir une issue GitHub</string>
+    <string name="atom_feedback_email">Envoyer un e-mail</string>
+    <string name="atom_feedback_public">Vous pouvez aussi ouvrir une issue dans le dépôt GitHub public de l\'app.</string>
+    <string name="atom_feedback_link_title">Impossible d\'ouvrir le lien</string>
+    <string name="atom_feedback_link_text">Vérifiez qu\'une app peut ouvrir ce lien, puis réessayez.</string>
+    <string name="atom_feedback_subject">Commentaires sur ZE Pilot</string>
+    <string name="atom_app_better_youtube">Un client YouTube indépendant avec des commandes de lecture natives et des playlists.</string>
+    <string name="atom_app_bms_pilot">Surveillez les tensions des cellules, les températures et l’état de la batterie via Bluetooth.</string>
+    <string name="atom_app_eval">Une calculatrice pour les formules, les variables et les unités, avec calcul instantané et résolution d’équations.</string>
+    <string name="atom_app_refine">Analysez et améliorez vos fichiers musicaux sur iPhone, avec une écoute avant et après traitement.</string>
+    <string name="atom_link_portfolio_url">https://atom.craft.me/portfolio-cv</string>
+</resources>

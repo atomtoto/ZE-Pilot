@@ -1,0 +1,32 @@
+name: Keep Android in sync with Atom-Shared
+
+# The iOS app gets About Me, support and feedback from Atom-Shared. The Android app's copy of their
+# texts, links and pictures is generated from the same revision: this checks it is up to date.
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: &paths
+      - 'scripts/sync-atom-shared.py'
+      - 'iOS/ZEPilot.xcodeproj/project.xcworkspace/xcshareddata/swiftpm/Package.resolved'
+      - 'iOS/ZEPilot/Views/Settings/SharedPages.swift'
+      - 'iOS/ZEPilot/Localizable.xcstrings'
+      - 'Android/app/src/main/kotlin/com/atom/zepilot/ui/about/AtomShared.kt'
+      - 'Android/app/src/main/res/**/atom_*'
+      - '.github/workflows/atom-shared.yml'
+  pull_request:
+    paths: *paths
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    name: Atom-Shared
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+      - name: Check the Android app matches Atom-Shared
+        run: python3 scripts/sync-atom-shared.py --check

@@ -1,0 +1,86 @@
+name: Check ZE Pilot for Android
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - 'Android/**'
+      - 'Protocol/**'
+      - '.github/workflows/android.yml'
+  pull_request:
+    paths:
+      - 'Android/**'
+      - 'Protocol/**'
+      - '.github/workflows/android.yml'
+  workflow_call:
+    inputs:
+      publish:
+        description: Sign and package the release APK and bundle
+        type: boolean
+        default: false
+      version_name:
+        description: versionName, such as 1.2.0
+        type: string
+        default: ''
+      version_code:
+        description: versionCode, one Google Play has never seen
+        type: string
+        default: ''
+    secrets:
+      keystore:
+        description: The upload keystore, in Base64
+      store_password:
+      key_alias:
+      key_password:
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    name: Android
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    defaults:
+      run:
+        working-directory: Android
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+      - uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
+        with:
+          distribution: temurin
+          java-version: '21'
+          cache: gradle
+          cache-dependency-path: |
+            Android/gradle/wrapper/gradle-wrapper.properties
+            Android/gradle/libs.versions.toml
+      - name: Configure the Android SDK
+        run: '"$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" "platforms;android-37.0" "build-tools;36.0.0"'
+      - name: Test, lint and build
+        run: ./gradlew --no-daemon :core:test :app:testDebugUnitTest :app:lintDebug :app:assembleDebug :app:assembleRelease
+      - name: Package the signed release
+        if: inputs.publish == true
+        env:
+          KEYSTORE: ${{ secrets.keystore }}
+          ZEPILOT_ANDROID_STORE_PASSWORD: ${{ secrets.store_password }}
+          ZEPILOT_ANDROID_KEY_ALIAS: ${{ secrets.key_alias }}
+          ZEPILOT_ANDROID_KEY_PASSWORD: ${{ secrets.key_password }}
+          VERSION_NAME: ${{ inputs.version_name }}
+          VERSION_CODE: ${{ inputs.version_code }}
+        run: |
+          set -euo pipefail
+          printf '%s' "$KEYSTORE" | base64 --decode > "$RUNNER_TEMP/upload.jks"
+          ZEPILOT_ANDROID_KEYSTORE="$RUNNER_TEMP/upload.jks" ./gradlew --no-daemon \
+            :app:assembleRelease :app:bundleRelease \
+            -PzepilotVersionName="$VERSION_NAME" -PzepilotVersionCode="$VERSION_CODE"
+          rm "$RUNNER_TEMP/upload.jks"
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: inputs.publish == true
+        with:
+          name: ZE-Pilot-Android
+          path: |
+            Android/app/build/outputs/apk/release/*.apk
+            Android/app/build/outputs/bundle/release/*.aab
+          if-no-files-found: error
+          retention-days: 3

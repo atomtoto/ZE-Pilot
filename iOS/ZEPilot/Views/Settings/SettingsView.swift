@@ -1,9 +1,12 @@
+import AtomShared
 import SwiftUI
 import ZEPilotCore
 
 struct SettingsView: View {
     @Environment(AppModel.self) private var model
     @Environment(\.dismiss) private var dismiss
+    @State private var icon = AppIcon.current
+    @ScaledMetric(relativeTo: .body) private var iconSize: CGFloat = 30
 
     var body: some View {
         @Bindable var settings = model.settings
@@ -45,7 +48,16 @@ struct SettingsView: View {
                         Text("Only while connected.")
                     }
                     .tint(.green)
-                    NavigationLink { AppIconView() } label: { Label("App icon", systemImage: "app.grid") }
+                    NavigationLink {
+                        AppIconView().onDisappear { icon = .current }
+                    } label: {
+                        Label { Text("App icon") } icon: { AppIconPreview(Image(icon.previewName), size: iconSize) }
+                    }
+                }
+                Section {
+                    NavigationLink { AboutMeView() } label: { Label("About Me", systemImage: "person.crop.circle") }
+                    NavigationLink { FeedbackView() } label: { Label("Send Feedback", systemImage: "text.bubble") }
+                    NavigationLink { SupportView() } label: { Label("Support ZE Pilot", systemImage: "heart") }
                 }
                 AboutSection()
             }
@@ -108,7 +120,7 @@ private struct AboutSection: View {
             Text("Independent project, not affiliated with Renault.")
         }
         Section("Privacy") {
-            Text("Everything stays on this phone. ZE Pilot sends nothing over the Internet.")
+            Text("What ZE Pilot reads from the van stays on this phone. The Internet is only used by the About Me page and to send your feedback.")
         }
     }
 }

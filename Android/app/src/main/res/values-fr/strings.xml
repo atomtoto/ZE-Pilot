@@ -332,6 +332,7 @@
     <string name="set_icon_top">Plongée</string>
     <string name="set_icon_close">Gros plan</string>
     <string name="set_icon_android_note">Le lanceur peut mettre un moment à afficher la nouvelle icône.</string>
+    <string name="set_feedback">Envoyer un commentaire</string>
     <string name="set_about">À propos</string>
     <string name="set_version">Version</string>
     <string name="set_source">Code source</string>
@@ -340,7 +341,7 @@
     <string name="set_data_van">Van</string>
     <string name="set_data_adapters">Adaptateurs</string>
     <string name="set_independent">Projet indépendant, sans lien avec Renault.</string>
-    <string name="set_privacy">Tout reste sur ce téléphone. ZE Pilot n’envoie rien sur Internet.</string>
+    <string name="set_privacy">Ce que ZE Pilot lit sur le van reste sur ce téléphone. Internet ne sert qu’à envoyer vos commentaires.</string>
     <string name="set_privacy_title">Confidentialité</string>
     <string name="error_definition">Les données du véhicule de cette app sont endommagées. Réinstallez ZE Pilot.</string>
     <plurals name="diag_fault_count">

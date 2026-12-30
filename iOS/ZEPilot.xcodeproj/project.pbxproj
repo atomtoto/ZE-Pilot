@@ -7,6 +7,7 @@
 	objects = {
 
 /* Begin PBXBuildFile section */
+		A70500000000000000000001 /* AtomShared in Frameworks */ = {isa = PBXBuildFile; productRef = A70500000000000000000002 /* AtomShared */; };
 		C10000000000000000000001 /* ZEPilotCore in Frameworks */ = {isa = PBXBuildFile; productRef = C10000000000000000000002 /* ZEPilotCore */; };
 /* End PBXBuildFile section */
 
@@ -68,6 +69,7 @@
 			isa = PBXFrameworksBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
+				A70500000000000000000001 /* AtomShared in Frameworks */,
 				C10000000000000000000001 /* ZEPilotCore in Frameworks */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
@@ -124,6 +126,7 @@
 			);
 			name = ZEPilot;
 			packageProductDependencies = (
+				A70500000000000000000002 /* AtomShared */,
 				C10000000000000000000002 /* ZEPilotCore */,
 			);
 			productName = ZEPilot;
@@ -181,6 +184,7 @@
 			mainGroup = C10000000000000000000006;
 			minimizedProjectReferenceProxies = 1;
 			packageReferences = (
+				A70500000000000000000003 /* XCRemoteSwiftPackageReference "Atom-Shared" */,
 				C1000000000000000000000E /* XCLocalSwiftPackageReference "ZEPilotCore" */,
 			);
 			preferredProjectObjectVersion = 77;
@@ -310,7 +314,7 @@
 					"@executable_path/Frameworks",
 				);
 				MARKETING_VERSION = 0.1;
-				PRODUCT_BUNDLE_IDENTIFIER = "atom.ze-pilot";
+				PRODUCT_BUNDLE_IDENTIFIER = atom.zepilot;
 				PRODUCT_NAME = ZEPilot;
 				SUPPORTED_PLATFORMS = "iphoneos iphonesimulator";
 				SUPPORTS_MACCATALYST = NO;
@@ -343,7 +347,7 @@
 					"@executable_path/Frameworks",
 				);
 				MARKETING_VERSION = 0.1;
-				PRODUCT_BUNDLE_IDENTIFIER = "atom.ze-pilot";
+				PRODUCT_BUNDLE_IDENTIFIER = atom.zepilot;
 				PRODUCT_NAME = ZEPilot;
 				SUPPORTED_PLATFORMS = "iphoneos iphonesimulator";
 				SUPPORTS_MACCATALYST = NO;
@@ -423,7 +427,23 @@
 		};
 /* End XCLocalSwiftPackageReference section */
 
+/* Begin XCRemoteSwiftPackageReference section */
+		A70500000000000000000003 /* XCRemoteSwiftPackageReference "Atom-Shared" */ = {
+			isa = XCRemoteSwiftPackageReference;
+			repositoryURL = "https://github.com/atomtoto/Atom-Shared.git";
+			requirement = {
+				kind = revision;
+				revision = c13ab31bd8d8813e15c4e34b22dce50145d7b774;
+			};
+		};
+/* End XCRemoteSwiftPackageReference section */
+
 /* Begin XCSwiftPackageProductDependency section */
+		A70500000000000000000002 /* AtomShared */ = {
+			isa = XCSwiftPackageProductDependency;
+			package = A70500000000000000000003 /* XCRemoteSwiftPackageReference "Atom-Shared" */;
+			productName = AtomShared;
+		};
 		C10000000000000000000002 /* ZEPilotCore */ = {
 			isa = XCSwiftPackageProductDependency;
 			package = C1000000000000000000000E /* XCLocalSwiftPackageReference "ZEPilotCore" */;

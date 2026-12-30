@@ -91,6 +91,7 @@
     <string name="welcome_plug_1">Trouvez la prise de diagnostic entre les deux sièges avant, sous un petit cache.</string>
     <string name="welcome_plug_2">Branchez l’adaptateur et mettez le contact.</string>
     <string name="welcome_plug_3">Débranchez-le en quittant le van, pour qu’il ne vide pas la batterie 12 V.</string>
+    <string name="welcome_plug_photo">Dans la console centrale, les flèches désignent le petit cache sous le bouton ECO, qui couvre la prise de diagnostic.</string>
     <string name="welcome_safe">ZE Pilot lit le van. Il ne modifie rien, sauf si vous lui demandez d’effacer des codes défaut.</string>
     <string name="welcome_connect">Connecter mon adaptateur</string>
     <string name="welcome_demo">Essayer la démo</string>

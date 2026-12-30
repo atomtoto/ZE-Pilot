@@ -102,6 +102,17 @@ private fun PlugIn() {
     Title(stringResource(R.string.welcome_plug))
     CardColumn {
         InfoRow(stringResource(R.string.welcome_plug_1), icon = R.drawable.ic_search)
+        Image(
+            painterResource(R.drawable.diagnostic_socket),
+            contentDescription = stringResource(R.string.welcome_plug_photo),
+            modifier = Modifier
+                .align(Alignment.CenterHorizontally)
+                .padding(horizontal = 16.dp)
+                .widthIn(max = 360.dp)
+                .fillMaxWidth()
+                .clip(MaterialTheme.shapes.medium),
+            contentScale = ContentScale.FillWidth,
+        )
         InfoRow(stringResource(R.string.welcome_plug_2), icon = R.drawable.ic_electrical_services)
         InfoRow(stringResource(R.string.welcome_plug_3), icon = R.drawable.ic_usb_off)
     }

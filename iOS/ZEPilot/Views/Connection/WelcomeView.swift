@@ -50,7 +50,16 @@ private struct PlugInPage: View {
     var body: some View {
         List {
             Section {
-                Label("Find the diagnostic socket between the two front seats, under a small cover.", systemImage: "carseat.left")
+                VStack(alignment: .leading, spacing: 12) {
+                    Label("Find the diagnostic socket between the two front seats, under a small cover.", systemImage: "carseat.left")
+                    Image(.diagnosticSocket)
+                        .resizable()
+                        .scaledToFit()
+                        .frame(maxWidth: 360)
+                        .clipShape(.rect(cornerRadius: 12))
+                        .accessibilityLabel("Centre console: the arrows point to the small cover under the ECO button, which hides the diagnostic socket.")
+                        .frame(maxWidth: .infinity)
+                }
                 Label("Plug in the adapter and switch on the ignition.", systemImage: "key")
                 Label(
                     "Unplug it when you leave the van, so that it does not drain the 12\u{A0}V battery.",

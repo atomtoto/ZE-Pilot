@@ -92,6 +92,7 @@
     <string name="welcome_plug_1">Find the diagnostic socket between the two front seats, under a small cover.</string>
     <string name="welcome_plug_2">Plug in the adapter and switch on the ignition.</string>
     <string name="welcome_plug_3">Unplug it when you leave the van, so that it does not drain the 12 V battery.</string>
+    <string name="welcome_plug_photo">Centre console: the arrows point to the small cover under the ECO button, which hides the diagnostic socket.</string>
     <string name="welcome_safe">ZE Pilot reads the van. It changes nothing, unless you ask it to clear fault codes.</string>
     <string name="welcome_connect">Connect My Adapter</string>
     <string name="welcome_demo">Try the Demo</string>

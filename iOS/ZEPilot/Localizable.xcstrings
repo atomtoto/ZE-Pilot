@@ -682,6 +682,17 @@
         }
       }
     },
+    "Centre console: the arrows point to the small cover under the ECO button, which hides the diagnostic socket." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dans la console centrale, les flèches désignent le petit cache sous le bouton ECO, qui couvre la prise de diagnostic."
+          }
+        }
+      }
+    },
     "Charge" : {
       "extractionState" : "manual",
       "localizations" : {

@@ -13,6 +13,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.Icon
 import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -45,6 +46,7 @@ import com.atom.zepilot.ui.components.InfoRow
 import com.atom.zepilot.ui.components.MainButton
 import com.atom.zepilot.ui.components.Message
 import com.atom.zepilot.ui.components.Note
+import com.atom.zepilot.ui.components.SocketPhotoDialog
 import com.atom.zepilot.ui.explainDenial
 import java.io.IOException
 import kotlin.time.Duration.Companion.seconds
@@ -149,6 +151,7 @@ private fun FoundDevices(radio: BluetoothRadio) {
     val app = LocalApp.current
     val found = rememberFoundAdapters(radio, app.adapters.names)
     var showsOthers by rememberSaveable { mutableStateOf(false) }
+    var showsSocketPhoto by rememberSaveable { mutableStateOf(false) }
     LinearProgressIndicator(Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 12.dp))
     if (found.adapters.isEmpty()) {
         InfoRow(
@@ -156,7 +159,11 @@ private fun FoundDevices(radio: BluetoothRadio) {
             icon = R.drawable.ic_bluetooth,
             supporting = stringResource(R.string.connect_none_help),
         )
+        // In line with the text of the row.
+        TextButton({ showsSocketPhoto = true }, Modifier.padding(start = 44.dp)) { Text(stringResource(R.string.connect_none_photo)) }
     }
+    // Not with the link: it goes away as soon as an adapter is found.
+    if (showsSocketPhoto) SocketPhotoDialog(onDismiss = { showsSocketPhoto = false })
     for (device in found.adapters) DeviceRow(device)
     if (found.others.isNotEmpty()) {
         InfoRow(

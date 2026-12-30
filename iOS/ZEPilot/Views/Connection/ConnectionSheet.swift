@@ -5,6 +5,7 @@ import ZEPilotCore
 struct ConnectionSheet: View {
     @Environment(AppModel.self) private var model
     @Environment(\.dismiss) private var dismiss
+    @State private var showsSocketPhoto = false
 
     var body: some View {
         let connection = model.connection
@@ -20,7 +21,7 @@ struct ConnectionSheet: View {
                 } else {
                     if let problem = connection.problem { FailureSection(problem: problem) }
                     LastAdapterSection()
-                    BluetoothSections()
+                    BluetoothSections { showsSocketPhoto = true }
                     WifiSection()
                     DemoSection()
                 }
@@ -28,6 +29,8 @@ struct ConnectionSheet: View {
             .animation(.default, value: connection.hasSession)
             .navigationTitle(connection.hasSession ? "Connection" : "Connect to the Van")
             .navigationBarTitleDisplayMode(.inline)
+            // Not on the link: it goes away as soon as an adapter is found.
+            .fullScreenCover(isPresented: $showsSocketPhoto) { SocketPhotoView() }
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) { Button("Close", systemImage: "xmark") { dismiss() } }
             }

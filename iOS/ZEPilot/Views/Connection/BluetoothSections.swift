@@ -3,6 +3,8 @@ import ZEPilotCore
 
 /// The Bluetooth devices around. The scan runs only while they are on screen.
 struct BluetoothSections: View {
+    let showSocketPhoto: () -> Void
+
     @Environment(AppModel.self) private var model
     @State private var showsOthers = false
 
@@ -29,6 +31,7 @@ struct BluetoothSections: View {
                 VStack(alignment: .leading, spacing: 6) {
                     if known.isEmpty {
                         Text("Plug the adapter into the diagnostic socket, between the two front seats under a small cover, and switch on the ignition.")
+                        Button("See a Photo", action: showSocketPhoto).font(.footnote)
                     }
                     Text("You do not need to pair the adapter in the phone’s settings.")
                 }

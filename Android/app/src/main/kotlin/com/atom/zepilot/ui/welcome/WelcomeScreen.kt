@@ -19,7 +19,6 @@ import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Surface
@@ -33,7 +32,6 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
@@ -41,12 +39,11 @@ import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.window.Dialog
-import androidx.compose.ui.window.DialogProperties
 import com.atom.zepilot.R
 import com.atom.zepilot.ui.components.CardColumn
 import com.atom.zepilot.ui.components.InfoRow
 import com.atom.zepilot.ui.components.MainButton
+import com.atom.zepilot.ui.components.SocketPhotoDialog
 import com.atom.zepilot.ui.settings.VanChoice
 import com.atom.zepilot.ui.theme.appColors
 
@@ -106,25 +103,25 @@ private fun WhichVan() {
 @Composable
 private fun PlugIn() {
     Title(stringResource(R.string.welcome_plug))
-    var showSource by rememberSaveable { mutableStateOf(false) }
+    var showsSocketPhoto by rememberSaveable { mutableStateOf(false) }
     CardColumn {
         InfoRow(stringResource(R.string.welcome_plug_1), icon = R.drawable.ic_search)
         Image(
             painterResource(R.drawable.diagnostic_socket),
-            contentDescription = stringResource(R.string.welcome_plug_photo),
+            contentDescription = stringResource(R.string.socket_photo),
             modifier = Modifier
                 .align(Alignment.CenterHorizontally)
                 .padding(horizontal = 16.dp)
-                .widthIn(max = 360.dp)
+                .widthIn(max = 400.dp)
                 .fillMaxWidth()
                 .clip(MaterialTheme.shapes.medium)
-                .clickable(role = Role.Button, onClickLabel = stringResource(R.string.welcome_plug_photo_open)) { showSource = true },
+                .clickable(role = Role.Button, onClickLabel = stringResource(R.string.socket_photo_open)) { showsSocketPhoto = true },
             contentScale = ContentScale.FillWidth,
         )
         InfoRow(stringResource(R.string.welcome_plug_2), icon = R.drawable.ic_electrical_services)
         InfoRow(stringResource(R.string.welcome_plug_3), icon = R.drawable.ic_usb_off)
     }
-    if (showSource) SourcePhoto(onDismiss = { showSource = false })
+    if (showsSocketPhoto) SocketPhotoDialog(onDismiss = { showsSocketPhoto = false })
     Surface(shape = MaterialTheme.shapes.large, color = MaterialTheme.colorScheme.primaryContainer) {
         Row(Modifier.fillMaxWidth().padding(16.dp), Arrangement.spacedBy(16.dp), Alignment.CenterVertically) {
             Icon(painterResource(R.drawable.ic_health_and_safety), contentDescription = null)
@@ -136,28 +133,4 @@ private fun PlugIn() {
 @Composable
 private fun Title(text: String) {
     Text(text, Modifier.semantics { heading() }, style = MaterialTheme.typography.headlineMedium)
-}
-
-/** The photo as it was taken, uncropped, on a full black screen. */
-@Composable
-private fun SourcePhoto(onDismiss: () -> Unit) {
-    Dialog(
-        onDismissRequest = onDismiss,
-        properties = DialogProperties(usePlatformDefaultWidth = false, decorFitsSystemWindows = false),
-    ) {
-        Box(Modifier.fillMaxSize().background(Color.Black)) {
-            Image(
-                painterResource(R.drawable.diagnostic_socket_source),
-                contentDescription = stringResource(R.string.welcome_plug_photo),
-                modifier = Modifier.fillMaxSize(),
-                contentScale = ContentScale.Fit,
-            )
-            IconButton(
-                onClick = onDismiss,
-                modifier = Modifier.align(Alignment.TopEnd).windowInsetsPadding(WindowInsets.safeDrawing),
-            ) {
-                Icon(painterResource(R.drawable.ic_close), contentDescription = stringResource(R.string.close), tint = Color.White)
-            }
-        }
-    }
 }

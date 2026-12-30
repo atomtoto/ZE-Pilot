@@ -2684,6 +2684,17 @@
         }
       }
     },
+    "See a Photo" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Voir en photo"
+          }
+        }
+      }
+    },
     "See what your Kangoo Z.E. knows about itself: its battery, its charge, its motor and its faults." : {
       "extractionState" : "manual",
       "localizations" : {
